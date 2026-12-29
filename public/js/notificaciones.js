@@ -93,11 +93,11 @@ async function notificaciones() {
             <h1 class="m-0 text-2xl font-bold tracking-tight sm:text-3xl">Notificaciones</h1>
             <button class="iv-btn-light px-3" data-aviso="ajustes" aria-label="Preferencias de notificaciones">${icono('engranaje')}<span class="hidden sm:inline">Preferencias</span></button>
         </header>
-        <div class="grid items-start gap-4 lg:grid-cols-[minmax(250px,1fr)_3fr] lg:gap-6">
+        <div class="iv-account-layout">
             <aside class="iv-panel sticky top-4 hidden max-h-[calc(100dvh-2rem)] overflow-auto p-3 lg:block">
                 <nav id="nav-avisos" aria-label="Notificaciones"></nav>
             </aside>
-            <section class="min-w-0">
+            <section>
                 <div class="iv-saved-stats" id="stats-avisos"></div>
                 <section id="invitaciones-equipo" aria-live="polite"></section>
                 <label class="relative block">${icono('buscar', 'absolute left-3 top-1/2 -translate-y-1/2 size-5 text-violet-600 dark:text-iv-accent')}

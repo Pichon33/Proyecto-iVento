@@ -176,8 +176,8 @@ async function comunidad() {
         contenido.innerHTML = `<header class="mb-4 flex items-center justify-between gap-2">
             <h1 class="m-0 text-2xl font-bold tracking-tight sm:text-3xl">Comunidad</h1>
             <a href="${ruta('eventos')}" class="iv-btn-light px-3">${icono('calendario', 'size-4')}<span class="hidden sm:inline">Explorar eventos</span><span class="sm:hidden">Eventos</span></a></header>
-            <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-6">
-            <aside id="iv-comunidad-lateral" class="iv-panel sticky top-4 flex max-h-[calc(100dvh-2rem)] w-1/4 min-w-[250px] shrink-0 flex-col gap-3 overflow-y-auto p-3 max-lg:hidden">
+            <div class="iv-account-layout">
+            <aside id="iv-comunidad-lateral" class="iv-panel sticky top-4 flex max-h-[calc(100dvh-2rem)] flex-col gap-3 overflow-y-auto p-3 max-lg:hidden">
                 <nav aria-label="Comunidad">${secciones.map((v) => nav(v, false)).join('')}</nav>
                 ${vista === 'grupos' ? '' : nuevo() + unirse()}
                 ${
@@ -188,7 +188,7 @@ async function comunidad() {
                         : ''
                 }
             </aside>
-            <section class="min-w-0 lg:flex-1">
+            <section>
                 <div class="iv-saved-stats">${Object.entries(totales)
                     .map(([v, n]) =>
                         enlace(

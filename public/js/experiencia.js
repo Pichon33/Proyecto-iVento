@@ -130,11 +130,11 @@ function tarjeta(e) {
             : e.tipo_publicacion;
     const etiquetaCiudad = ciudadEventoHtml(e);
     const lugar = seguro(e.nombre_lugar);
-    return `<article class="iv-event-card">${corazon}<a class="block no-underline" href="${ruta('evento', e.id_evento)}">${portada(e)}<div class="p-4"><div class="mb-3 flex items-center justify-between gap-2"><span class="iv-badge">${seguro(e.categoria)}</span><span class="text-xs font-semibold text-teal-700 dark:text-teal-300">${precio(e)}</span></div><h3 class="mb-2 text-lg font-bold">${seguro(e.titulo)}</h3><p class="iv-muted mb-2 flex items-center gap-2">${icono('calendario', 'h-4 w-4')} ${fechaBonita(e.fecha)} · ${seguro(e.hora.slice(0, 5))}</p><p class="iv-muted mb-3 flex items-start gap-2">${icono('pin', 'mt-1 h-4 w-4 shrink-0')}<span class="min-w-0">${etiquetaCiudad}${lugar}</span></p><div class="flex items-center justify-between border-t border-slate-200 pt-3 text-xs dark:border-iv-line"><span>${seguro(estado)}</span><span>${textoAsistentes(e)} · ${Number(e.valoracion) > 0 ? icono('estrella', 'iv-svg') + ' ' + Number(e.valoracion).toFixed(1) : 'Sin valoraciones'}</span></div></div></a></article>`;
+    return `<article class="iv-event-card">${corazon}<a class="flex h-full flex-col no-underline" href="${ruta('evento', e.id_evento)}">${portada(e)}<div class="flex flex-1 flex-col p-4 wrap-anywhere"><div class="mb-3 flex flex-wrap items-center justify-between gap-2"><span class="iv-badge">${seguro(e.categoria)}</span><span class="text-xs font-semibold text-teal-700 dark:text-teal-300">${precio(e)}</span></div><h3 class="mb-2 text-lg font-bold">${seguro(e.titulo)}</h3><p class="iv-muted mb-2 flex items-center gap-2">${icono('calendario', 'h-4 w-4')} ${fechaBonita(e.fecha)} · ${seguro(e.hora.slice(0, 5))}</p><p class="iv-muted mb-3 flex items-start gap-2">${icono('pin', 'mt-1 h-4 w-4 shrink-0')}<span class="min-w-0">${etiquetaCiudad}${lugar}</span></p><div class="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3 text-xs dark:border-iv-line"><span>${seguro(estado)}</span><span>${textoAsistentes(e)} · ${Number(e.valoracion) > 0 ? icono('estrella', 'iv-svg') + ' ' + Number(e.valoracion).toFixed(1) : 'Sin valoraciones'}</span></div></div></a></article>`;
 }
 function cuadrilla(filas) {
     return filas.length
-        ? `<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">${filas.map((e) => tarjeta(e)).join('')}</div>`
+        ? `<div class="iv-profile-events">${filas.map((e) => tarjeta(e)).join('')}</div>`
         : vacio('Todavía no hay eventos para mostrar.');
 }
 function tituloPagina(kicker, titulo, descripcion = '') {

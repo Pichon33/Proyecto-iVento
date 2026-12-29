@@ -195,12 +195,12 @@ async function entradas() {
         contenido.innerHTML = `<header class="mb-4 flex items-center justify-between gap-2">
             <h1 class="m-0 text-2xl font-bold tracking-tight sm:text-3xl">Mis entradas</h1>
             <a class="iv-btn-light px-3" href="${ruta('eventos')}">${icono('brujula', 'size-4')}<span class="hidden sm:inline">Explorar eventos</span><span class="sm:hidden">Eventos</span></a></header>
-            <div class="grid items-start gap-4 lg:grid-cols-[minmax(250px,1fr)_3fr] lg:gap-6">
+            <div class="iv-account-layout">
                 <aside class="iv-panel sticky top-4 hidden max-h-[calc(100dvh-2rem)] overflow-auto p-3 lg:block">
                     <nav aria-label="Mis entradas">${['todas', 'proximas', 'hoy', 'usada', 'historial'].map((v) => nav(v, 'iv-saved-link', v === 'hoy' ? 'Para hoy' : '')).join('')}</nav>
                     <div class="iv-ticket-tip">${icono('escudo', 'size-5')}<span>Tu entrada es de uso único. Mostrá el código solo al personal de acceso.</span></div>
                 </aside>
-                <section class="min-w-0">
+                <section>
                     <div class="iv-saved-stats">${nav('todas', 'iv-saved-stat', 'Mis entradas')}${nav('proximas', 'iv-saved-stat')}${nav('usada', 'iv-saved-stat')}</div>
                     ${
                         filas.length

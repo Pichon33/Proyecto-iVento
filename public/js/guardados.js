@@ -203,7 +203,7 @@ async function guardados() {
             <div class="flex items-center gap-2 lg:hidden">${accion('vista', 0, 'aviso', 'Recordatorios', `data-v="avisos" aria-pressed="${vista === 'avisos'}"`)}${crear}</div>
             <a class="iv-btn-light hidden lg:inline-flex" href="${ruta('eventos')}">${icono('brujula')} Explorar eventos</a>
         </header>
-        <div class="grid items-start gap-4 lg:grid-cols-[minmax(250px,1fr)_3fr] lg:gap-6">
+        <div class="iv-account-layout">
             <aside class="iv-panel sticky top-4 hidden max-h-[calc(100dvh-2rem)] flex-col gap-3 overflow-y-auto p-3 lg:flex">
                 <nav aria-label="Mis planes">${Object.keys(vistas)
                     .map((v) => nav(v, true))
@@ -211,7 +211,7 @@ async function guardados() {
                 ${crear}
                 ${tiles && vista !== 'listas' ? `<div class="grid gap-2 border-t border-slate-200 pt-3 dark:border-iv-line">${tiles}</div>` : ''}
             </aside>
-            <section class="min-w-0">
+            <section>
                 <div class="iv-saved-stats">${['todos', 'proximos', 'listas'].map((v) => nav(v, false)).join('')}</div>
                 ${tiles && vista !== 'listas' ? `<div class="iv-list-strip lg:hidden" id="mis-listas">${tiles}</div>` : ''}
                 <div id="guardados" tabindex="-1" class="scroll-mt-4">
