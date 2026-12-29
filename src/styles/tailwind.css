@@ -1,0 +1,2190 @@
+/* Sin Preflight: conservamos los estilos de iVento y de Leaflet. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+
+@import './admin.css';
+@import './notificaciones.css';
+@import './seguridad.css';
+@import './editar-perfil.css';
+@import './inicio.css';
+@import './acceso.css';
+@import './moderacion.css';
+@import './publicaciones.css';
+@import './control-acceso.css';
+@import './estadisticas-evento.css';
+@import './cupones.css';
+@import './equipo.css';
+
+@source "../views";
+@source "../../public/js";
+@source "../../includes";
+@custom-variant dark (&:where([data-tema=oscuro], [data-tema=oscuro] *));
+
+/* Leaflet carga CSS sin capas. Estas reglas también van fuera de las capas para
+   que sus enlaces azules y fondos blancos no tapen el tema de iVento. */
+.iv-app .leaflet-popup-content-wrapper,
+.iv-app .leaflet-popup-tip {
+    @apply bg-white text-slate-800 dark:bg-iv-surface dark:text-iv-text;
+}
+.iv-app .leaflet-popup-content {
+    @apply font-sans text-sm leading-relaxed;
+}
+.iv-app .leaflet-popup-content p {
+    @apply my-3 text-slate-600 dark:text-iv-muted;
+}
+.iv-app .leaflet-popup-content a.iv-btn {
+    @apply text-white no-underline;
+}
+.iv-app .leaflet-container a.leaflet-popup-close-button {
+    @apply text-slate-600 hover:text-slate-900 dark:text-iv-muted dark:hover:text-iv-text;
+}
+
+/* Solo las teselas cambian de luminosidad. Las rutas y los marcadores mantienen su color. */
+[data-tema='oscuro'] .leaflet-container {
+    @apply bg-iv-raised text-iv-text;
+}
+[data-tema='oscuro'] .leaflet-tile-pane {
+    filter: invert(100%) hue-rotate(180deg) brightness(120%) contrast(86%) saturate(65%);
+}
+[data-tema='oscuro'] .leaflet-container .leaflet-bar a,
+[data-tema='oscuro'] .leaflet-container .leaflet-tooltip {
+    @apply border-iv-line bg-iv-surface text-iv-text;
+}
+[data-tema='oscuro'] .leaflet-container .leaflet-bar a:hover {
+    @apply bg-iv-raised text-iv-accent;
+}
+[data-tema='oscuro'] .leaflet-container .leaflet-bar a.leaflet-disabled {
+    @apply text-iv-muted;
+}
+[data-tema='oscuro'] .leaflet-container .leaflet-control-attribution {
+    @apply bg-iv-canvas/90 text-iv-muted;
+}
+[data-tema='oscuro'] .leaflet-container .leaflet-control-attribution a {
+    @apply text-iv-accent;
+}
+[data-tema='oscuro'] .leaflet-container .leaflet-tooltip-left::before {
+    @apply border-l-iv-surface;
+}
+[data-tema='oscuro'] .leaflet-container .leaflet-tooltip-right::before {
+    @apply border-r-iv-surface;
+}
+
+/* Los límites anteriores eran 600, 800 y 980 px inclusive. */
+@theme {
+    /* Ónice. Los mismos tonos se usan en las vistas PHP y en los componentes interactivos. */
+    --color-iv-canvas: #0b0b10;
+    --color-iv-surface: #15151d;
+    --color-iv-field: #111118;
+    --color-iv-raised: #1e1e28;
+    --color-iv-line: #2a2a36;
+    --color-iv-text: #f2f2f5;
+    --color-iv-muted: #b2b2c2;
+    --color-iv-accent: #bba4ff;
+    --color-iv-action: #7138db;
+    --color-iv-plum: #251938;
+    --breakpoint-sm: 601px;
+    --breakpoint-md: 801px;
+    --breakpoint-lg: 981px;
+}
+
+@layer components {
+    [hidden] {
+        display: none !important;
+    }
+    /* Componentes pequeños compartidos. Todo el diseño nuevo se compila con Tailwind. */
+    .iv-app {
+        @apply bg-slate-50 text-slate-800 dark:bg-iv-canvas dark:text-iv-text;
+    }
+    .iv-header {
+        @apply relative z-[1001] bg-gradient-to-r from-[#080f2c] via-[#101a42] to-[#25145b] text-white shadow-sm dark:from-iv-field dark:via-iv-surface dark:to-iv-plum dark:shadow-[inset_0_-1px_0_var(--color-iv-line)];
+    }
+    .iv-nav-link {
+        @apply inline-flex min-h-11 items-center justify-center gap-1 rounded-xl px-3 py-2 text-sm font-semibold text-white no-underline transition hover:bg-white/15;
+    }
+    .iv-panel {
+        @apply min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-iv-line dark:bg-iv-surface;
+    }
+    .iv-btn {
+        @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border-0 bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white no-underline transition hover:bg-violet-700 dark:bg-iv-action dark:hover:bg-violet-700 disabled:cursor-wait disabled:opacity-50;
+    }
+    .iv-btn-light {
+        @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 no-underline transition hover:bg-slate-100 dark:border-iv-line dark:bg-iv-raised dark:text-iv-accent dark:hover:bg-iv-accent/15;
+    }
+    .iv-icon {
+        @apply flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 no-underline shadow-sm dark:border-iv-line dark:bg-iv-raised dark:text-iv-text;
+    }
+    .iv-icon svg {
+        @apply h-5 w-5;
+    }
+    .iv-input {
+        @apply box-border w-full border py-2.5 text-base font-normal;
+    }
+    textarea.iv-input {
+        @apply leading-relaxed;
+        resize: vertical;
+    }
+    select.iv-input {
+        @apply cursor-pointer pr-9;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%239494b8' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+    }
+    .iv-input[type='file'] {
+        @apply p-2 text-sm;
+    }
+    .iv-app input[type='checkbox'],
+    .iv-app input[type='radio'] {
+        @apply m-0 h-4 w-4 shrink-0 cursor-pointer accent-violet-600;
+    }
+    .iv-label {
+        @apply flex min-w-0 flex-col gap-2 text-sm font-semibold;
+    }
+    .iv-label:focus-within {
+        @apply text-violet-700 dark:text-iv-accent;
+    }
+    .iv-steps {
+        @apply grid grid-cols-3 gap-2 scroll-mt-4;
+    }
+    .iv-steps > button {
+        @apply flex min-w-0 flex-col items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2 py-2 text-center text-xs text-slate-600 sm:flex-row sm:text-sm dark:border-iv-line dark:bg-iv-surface dark:text-iv-muted;
+    }
+    .iv-steps span {
+        @apply flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 font-bold dark:bg-iv-raised;
+    }
+    .iv-steps [data-estado='actual'] {
+        @apply border-violet-500 bg-violet-50 text-violet-700 dark:bg-violet-500/10 dark:text-iv-accent;
+    }
+    .iv-steps [data-estado='actual'] span,
+    .iv-steps [data-estado='completo'] span {
+        @apply bg-violet-600 text-white;
+    }
+    .iv-step-actions {
+        @apply sticky bottom-[max(8px,env(safe-area-inset-bottom))] z-[1002] flex gap-3 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur lg:bottom-3 dark:border-iv-line dark:bg-iv-surface/95;
+    }
+
+    .iv-publish {
+        @apply grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1.85fr)_minmax(300px,1fr)];
+    }
+    .iv-publish-side {
+        @apply sticky top-5 min-w-0;
+    }
+    .iv-creator .iv-panel {
+        @apply max-sm:p-4;
+    }
+    .iv-creator .iv-input {
+        @apply min-w-0 max-w-full;
+    }
+    .iv-creator input[type='date'],
+    .iv-creator input[type='time'] {
+        @apply min-h-12 max-sm:px-2 max-sm:text-sm;
+    }
+    .iv-creator .iv-section-title {
+        @apply mb-0;
+    }
+    .iv-text-link {
+        @apply inline-flex cursor-pointer items-center gap-1 rounded-md border-0 bg-transparent p-1 text-xs font-semibold text-violet-700 hover:underline dark:text-iv-accent;
+    }
+    .iv-choice {
+        @apply m-0 min-w-0 border-0 p-0;
+    }
+    .iv-choice legend {
+        @apply mb-2 p-0 text-sm font-semibold;
+    }
+    .iv-choice-row {
+        @apply flex gap-2;
+    }
+    .iv-choice-row label {
+        @apply relative min-w-0 flex-1 cursor-pointer;
+    }
+    .iv-choice-row label > span {
+        @apply flex h-full min-h-11 flex-wrap items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2 py-2 text-center text-xs text-slate-600 transition-colors sm:text-sm dark:border-iv-line dark:bg-iv-field dark:text-iv-muted;
+    }
+    .iv-choice-row strong {
+        @apply font-semibold;
+    }
+    .iv-choice-row small {
+        @apply basis-full text-xs leading-relaxed max-sm:hidden;
+    }
+    .iv-choice-row input:checked + span {
+        @apply border-violet-500 bg-violet-50 text-violet-700 ring-1 ring-violet-500/20 dark:border-violet-500 dark:bg-violet-500/15 dark:text-iv-accent;
+    }
+    .iv-choice-row input:focus-visible + span {
+        @apply outline-2 outline-offset-2 outline-violet-500;
+    }
+    .iv-choice-row label:hover > span {
+        @apply border-violet-400;
+    }
+    .iv-choice-row label:has([name='tipo_publicacion']) > span {
+        @apply min-h-16 py-3;
+    }
+    .iv-upload {
+        @apply flex min-h-32 flex-wrap items-center justify-center gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-5 text-center dark:border-slate-600 dark:bg-iv-field;
+        overflow-wrap: anywhere;
+    }
+    .iv-upload img {
+        @apply aspect-[2/1] w-full max-w-60 rounded-xl object-cover;
+    }
+    .iv-upload.is-over {
+        @apply border-violet-500 bg-violet-500/15;
+    }
+    .iv-sample {
+        @apply overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-iv-line dark:bg-iv-surface;
+        overflow-wrap: anywhere;
+    }
+    .iv-sample h3 {
+        @apply mt-0 line-clamp-2;
+    }
+    .iv-sample p {
+        @apply flex items-start gap-2 text-sm text-slate-600 dark:text-iv-muted;
+    }
+    .iv-sample p svg {
+        @apply mt-0.5 shrink-0 text-violet-600 dark:text-iv-accent;
+    }
+    .iv-sample-category {
+        @apply absolute top-3 left-3 inline-flex max-w-[90%] items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-white shadow-md;
+    }
+    .iv-summary {
+        @apply border-b border-slate-200 py-3 dark:border-iv-line;
+        overflow-wrap: anywhere;
+    }
+    .iv-summary p {
+        @apply my-1 whitespace-pre-line text-sm leading-relaxed text-slate-600 dark:text-iv-muted;
+    }
+    .iv-review-actions {
+        @apply sticky -bottom-5 flex items-center justify-between gap-2 border-t border-slate-200 bg-white pt-3 pb-4 dark:border-iv-line dark:bg-iv-surface;
+    }
+    .iv-steps button:not(:disabled) {
+        @apply cursor-pointer hover:border-violet-400;
+    }
+    .iv-steps [data-estado='completo'] span {
+        @apply bg-emerald-600 text-white;
+    }
+    .iv-step-actions {
+        @apply max-sm:gap-1.5 max-sm:p-2;
+    }
+    .iv-step-actions button {
+        @apply min-w-0 max-sm:px-2 max-sm:text-xs;
+    }
+    .iv-step-actions #paso-anterior {
+        @apply min-w-11;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .iv-creator [data-paso]:not([hidden]) {
+            animation: iv-paso 0.18s ease-out;
+        }
+    }
+    @keyframes iv-paso {
+        from {
+            opacity: 0.55;
+            transform: translateY(5px);
+        }
+    }
+
+    .iv-form-options {
+        @apply rounded-xl border border-slate-200 bg-slate-50/60 p-3 dark:border-iv-line dark:bg-iv-raised;
+    }
+    .iv-form-options summary {
+        @apply cursor-pointer text-sm font-semibold;
+    }
+    .iv-form-options summary span {
+        @apply ml-2 text-xs font-normal text-slate-600 dark:text-iv-muted;
+    }
+    .iv-street-field {
+        @apply relative min-w-0;
+    }
+    .iv-street-options {
+        @apply absolute inset-x-0 top-full z-[1003] mt-1 max-h-56 overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-1 shadow-xl dark:border-iv-line dark:bg-iv-raised;
+    }
+    .iv-street-options [role='option'] {
+        @apply min-h-11 cursor-pointer rounded-lg px-3 py-3 text-sm hover:bg-violet-50 dark:hover:bg-iv-accent/15;
+    }
+    .iv-street-options [aria-selected='true'] {
+        @apply bg-violet-100 text-violet-800 dark:bg-violet-500/25 dark:text-iv-text;
+    }
+    .iv-editor-panel {
+        @apply overflow-hidden rounded-xl border border-slate-200 dark:border-iv-line;
+    }
+    .iv-editor-toolbar {
+        @apply flex flex-wrap items-center justify-between gap-2 p-3;
+    }
+    .iv-editor-toolbar #ampliar-editor {
+        @apply max-sm:size-10 max-sm:min-h-10 max-sm:p-0;
+    }
+    .iv-editor-toolbar .iv-chip {
+        @apply max-sm:min-h-10 max-sm:px-2 max-sm:text-xs;
+    }
+    #mapa-editor {
+        @apply h-64 min-h-40 w-full sm:h-72;
+    }
+    .iv-editor-info {
+        @apply space-y-2 p-3;
+    }
+    .iv-editor-info output {
+        @apply block leading-relaxed;
+    }
+    .iv-brand-pin {
+        filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
+    }
+    .iv-editor-dialog {
+        @apply fixed inset-0 box-border m-0 h-dvh max-h-none w-full max-w-none border-0 bg-slate-50 p-0 text-slate-800 dark:bg-iv-canvas dark:text-iv-text;
+    }
+    .iv-editor-dialog[open] {
+        @apply flex flex-col;
+    }
+    .iv-editor-dialog::backdrop {
+        @apply bg-slate-950/70;
+    }
+    .iv-editor-dialog-heading {
+        @apply flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 pt-[max(12px,env(safe-area-inset-top))] pb-3 dark:border-iv-line;
+    }
+    #mapa-ampliado {
+        @apply flex min-h-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)];
+    }
+    #mapa-ampliado .iv-editor-panel {
+        @apply flex min-h-0 flex-1 flex-col rounded-none border-0;
+    }
+    #mapa-ampliado #mapa-editor {
+        @apply min-h-0 flex-1;
+    }
+    #mapa-ampliado .iv-editor-info,
+    #mapa-ampliado .iv-editor-toolbar,
+    #mapa-ampliado #mapa-instruccion {
+        @apply shrink-0;
+    }
+    @media (max-height: 480px) {
+        #mapa-ampliado .iv-editor-panel {
+            @apply overflow-y-auto;
+        }
+        #mapa-ampliado #mapa-editor {
+            @apply min-h-48;
+        }
+        #mapa-ampliado .iv-editor-toolbar,
+        #mapa-ampliado .iv-editor-info {
+            @apply py-1;
+        }
+        #mapa-ampliado #mapa-instruccion {
+            @apply my-1;
+        }
+    }
+    .iv-chip {
+        @apply inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 no-underline dark:border-iv-line dark:bg-iv-raised dark:text-iv-text;
+    }
+    .iv-chip[aria-pressed='true'] {
+        @apply border-violet-500 bg-violet-600 text-white dark:bg-iv-action;
+    }
+    .iv-muted {
+        @apply text-sm leading-relaxed text-slate-600 dark:text-iv-muted;
+    }
+    .iv-title {
+        @apply mb-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-iv-text;
+    }
+    .iv-section-title {
+        @apply mb-4 text-xl font-bold text-slate-800 dark:text-iv-text;
+    }
+    .iv-kicker {
+        @apply mb-2 block text-xs font-bold uppercase tracking-[0.16em] text-violet-600 dark:text-iv-accent;
+    }
+    .iv-app {
+        min-height: 100dvh;
+    }
+    .iv-footer {
+        @apply mx-auto mt-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0 border-t border-slate-200 px-4 py-2 text-slate-600 sm:px-6 dark:border-iv-line dark:text-iv-muted;
+    }
+    .iv-footer-marca {
+        @apply text-[10px] leading-4 no-underline sm:text-xs;
+    }
+    .iv-footer-enlaces {
+        @apply col-span-2 flex flex-wrap items-center gap-x-5;
+    }
+    .iv-footer-enlaces a {
+        @apply inline-flex min-h-7 items-center text-[11px] no-underline hover:text-violet-600 dark:hover:text-iv-accent;
+    }
+    .iv-con-navegacion {
+        @apply max-lg:pb-[calc(56px+env(safe-area-inset-bottom))];
+    }
+    .iv-bottom-nav {
+        @apply fixed inset-x-0 bottom-0 z-[1050] grid grid-cols-4 border-t border-slate-200 bg-white/95 px-3 pt-1 pb-[max(4px,env(safe-area-inset-bottom))] shadow-lg backdrop-blur lg:hidden dark:border-iv-line dark:bg-iv-canvas/95;
+    }
+    .iv-bottom-nav > :is(a, span) {
+        @apply flex min-h-11 flex-col items-center justify-center gap-1 rounded-lg text-[11px] font-medium text-slate-600 no-underline dark:text-iv-muted;
+    }
+    .iv-bottom-nav svg {
+        @apply h-5 w-5;
+    }
+    .iv-bottom-nav [aria-current='page'] {
+        @apply text-violet-600 dark:text-iv-accent;
+    }
+    .iv-event-card {
+        @apply relative min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md dark:border-iv-line dark:bg-iv-surface;
+    }
+    .iv-heart {
+        @apply absolute right-2 top-2 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-0 bg-slate-950/35 text-white backdrop-blur;
+    }
+    .iv-heart[aria-pressed='true'] {
+        @apply bg-violet-600 text-white;
+    }
+    .iv-heart svg {
+        @apply h-5 w-5;
+    }
+    .iv-badge {
+        @apply inline-flex items-center gap-1 rounded-full bg-violet-600 px-2.5 py-1 text-[10px] font-bold text-white;
+    }
+    /* Exploración: los controles se comparten entre los dos motores cartográficos. */
+    .iv-explore {
+        @apply mx-auto max-w-7xl p-3 lg:px-6 lg:py-5;
+    }
+    .iv-map-search {
+        @apply mb-3 flex min-w-0 flex-wrap items-center gap-2 lg:mb-4 lg:gap-3;
+    }
+    .iv-map-search label {
+        @apply flex;
+    }
+    .iv-map-search input {
+        @apply h-11;
+    }
+    .iv-map-search #abrir-filtros {
+        @apply max-sm:w-11 max-sm:p-0;
+    }
+    #total-filtros {
+        @apply flex size-5 items-center justify-center rounded-full bg-violet-600 text-xs text-white;
+    }
+    .iv-map-quick {
+        @apply flex w-full items-center gap-1.5 overflow-x-auto py-0.5 xl:w-auto;
+        scrollbar-width: none;
+    }
+    .iv-map-quick .iv-chip {
+        @apply min-h-9 px-3 text-xs sm:text-sm;
+    }
+    .iv-map-quick .iv-chip:not([aria-pressed='true']) {
+        @apply hover:border-violet-400;
+    }
+    .iv-map-layout {
+        @apply relative grid min-w-0 gap-4;
+        grid-template-columns: minmax(320px, 30%) minmax(0, 1fr);
+        height: max(495px, calc(100dvh - 188px));
+    }
+    .iv-map-layout[data-panel='cerrado'] {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .iv-map-shell {
+        @apply relative isolate col-start-[-2] row-start-1 min-h-0 min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 dark:border-iv-line dark:bg-iv-surface;
+        container-type: size;
+    }
+    .iv-map-local {
+        @apply relative isolate z-0 overflow-hidden bg-slate-100 dark:bg-iv-surface;
+    }
+    #mapa-detalle {
+        @apply my-4 h-56 rounded-xl sm:h-72;
+    }
+    .iv-map-shell #mapa,
+    .iv-map-local .iv-map-canvas {
+        @apply absolute inset-0 z-0 h-full min-h-0 w-full;
+    }
+    .iv-map-tools {
+        @apply absolute right-3 top-3 z-10 flex max-h-[calc(100%-2rem)] flex-col gap-2;
+    }
+    .iv-map-control,
+    .iv-map-shell .iv-btn-light {
+        @apply flex min-h-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-md hover:text-violet-700 dark:border-iv-line dark:bg-iv-surface dark:text-iv-text dark:hover:text-iv-accent;
+    }
+    .iv-map-control {
+        @apply size-11 p-0;
+    }
+    .iv-map-control[aria-expanded='true'],
+    .iv-map-control[aria-pressed='true'] {
+        @apply border-violet-600 bg-violet-600 text-white;
+    }
+    .iv-map-shell #buscar-zona {
+        @apply absolute left-1/2 top-3 z-[5] -translate-x-1/2 whitespace-nowrap rounded-full px-3 text-xs font-semibold text-violet-700 dark:text-iv-accent;
+    }
+    .iv-map-legend {
+        @apply absolute right-16 top-3 z-20 grid max-h-[calc(100%-1.5rem)] gap-0.5 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3 text-sm shadow-lg dark:border-iv-line dark:bg-iv-surface;
+    }
+    .iv-map-legend strong {
+        @apply px-1 pb-1;
+    }
+    .iv-map-legend label {
+        @apply flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-1 hover:bg-slate-100 dark:hover:bg-iv-raised;
+    }
+    .iv-map-legend label span {
+        @apply flex;
+    }
+    #creditos-mapa {
+        @apply absolute bottom-0 right-0 rounded-tl-lg bg-white/90 px-1.5 py-0.5 text-[10px] text-slate-700 dark:bg-iv-surface/95 dark:text-iv-muted;
+    }
+    #creditos-mapa a {
+        @apply text-inherit no-underline hover:underline;
+    }
+    .iv-map-layout .iv-open-list {
+        @apply absolute left-3 top-3 hidden;
+    }
+    .iv-map-full {
+        overflow: hidden;
+    }
+    .iv-map-layout.is-fullscreen {
+        @apply fixed inset-0 z-[1100] h-dvh bg-slate-50 dark:bg-iv-canvas;
+    }
+    .iv-map-layout.is-fullscreen .iv-map-shell {
+        @apply rounded-none;
+    }
+    .iv-eventos-panel {
+        @apply col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-iv-line dark:bg-iv-surface;
+    }
+    .iv-map-layout {
+        overflow-anchor: none;
+    }
+    .iv-map-handle {
+        @apply flex shrink-0 items-center gap-2 px-4 pb-2 pt-4;
+    }
+    .iv-map-handle h1 {
+        @apply m-0 flex items-center gap-2 text-base font-bold;
+    }
+    .iv-map-handle h1 svg {
+        @apply shrink-0 text-violet-600 dark:text-iv-accent;
+    }
+    .iv-map-handle p {
+        @apply mb-0 mt-0.5 text-xs text-slate-600 dark:text-iv-muted;
+    }
+    .iv-map-handle .iv-icon {
+        @apply size-10 shadow-none;
+    }
+    #quitar-zona {
+        @apply cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-violet-700 underline dark:text-iv-accent;
+    }
+    #lista-eventos {
+        @apply relative flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-3 py-2;
+        scrollbar-width: thin;
+    }
+    .iv-map-list-footer {
+        @apply shrink-0 border-t border-slate-200 dark:border-iv-line;
+    }
+    .iv-map-list-footer a {
+        @apply flex min-h-11 items-center justify-center gap-2 text-sm font-semibold text-violet-700 no-underline dark:text-iv-accent;
+    }
+    .iv-map-card {
+        @apply relative min-w-0 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors hover:border-violet-400 dark:border-iv-line dark:bg-iv-raised;
+    }
+    .iv-map-card[data-elegido='true'] {
+        @apply border-violet-600 bg-violet-50 ring-1 ring-violet-600 dark:border-violet-400 dark:bg-iv-plum dark:ring-violet-400;
+    }
+    .iv-map-pick {
+        @apply flex w-full min-w-0 cursor-pointer items-center gap-3 border-0 bg-transparent p-2.5 text-left text-inherit;
+    }
+    .iv-map-pick:focus-visible {
+        outline-offset: -2px !important;
+    }
+    .iv-map-pick small {
+        @apply text-xs;
+    }
+    .iv-map-pick > span:last-child > span {
+        @apply mt-1 flex min-w-0 items-center gap-1 text-xs text-slate-600 dark:text-iv-muted;
+    }
+    .iv-map-pick svg {
+        @apply shrink-0;
+    }
+    .iv-map-photo {
+        @apply relative h-[5.75rem] w-[4.75rem] shrink-0 overflow-hidden rounded-lg bg-slate-100 dark:bg-iv-surface;
+    }
+    .iv-map-photo img {
+        @apply size-full object-cover;
+    }
+    .iv-map-photo span {
+        @apply absolute bottom-1 left-1 flex size-7 items-center justify-center rounded-lg text-white shadow-sm;
+    }
+    .iv-map-save {
+        @apply absolute right-0 top-0 flex size-10 cursor-pointer items-center justify-center border-0 bg-transparent text-slate-500 hover:text-violet-600 dark:text-iv-muted;
+    }
+    .iv-map-save[aria-pressed='true'] svg {
+        @apply fill-current text-violet-600 dark:text-iv-accent;
+    }
+    .iv-map-card-foot {
+        @apply mx-2.5 flex min-h-10 items-center gap-2 border-t border-slate-200 text-xs dark:border-iv-line;
+    }
+    .iv-map-card-foot strong {
+        @apply text-teal-700 dark:text-teal-300;
+    }
+    .iv-map-card-foot small {
+        @apply min-w-0 truncate text-[11px] text-slate-600 dark:text-iv-muted;
+    }
+    .iv-map-card-foot a {
+        @apply ml-auto flex min-h-10 shrink-0 items-center gap-1 font-bold text-violet-700 no-underline dark:text-iv-accent;
+    }
+    @media (min-width: 981px) {
+        .iv-map-layout[data-panel='cerrado'] .iv-eventos-panel {
+            display: none;
+        }
+        .iv-map-layout[data-panel='cerrado'] .iv-open-list {
+            display: flex;
+        }
+    }
+    @media (max-width: 980px) {
+        .iv-map-layout {
+            --panel: 218px;
+            height: max(344px, calc(100dvh - 254px - env(safe-area-inset-bottom)));
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: minmax(0, 1fr) var(--arrastre, var(--panel));
+            gap: 0;
+        }
+        .iv-map-layout[data-panel='cerrado'] {
+            --panel: 64px;
+        }
+        .iv-map-layout[data-panel='abierto'] {
+            --panel: calc(100% - 72px);
+        }
+        .iv-map-layout[data-panel='abierto'] .iv-map-tools > :not(#mapa-completo),
+        .iv-map-layout[data-panel='abierto'] .iv-map-legend {
+            display: none;
+        }
+        .iv-map-layout[data-panel='abierto'] #buscar-zona {
+            top: 4px;
+        }
+        .iv-map-shell {
+            @apply col-start-1 rounded-b-none border-b-0;
+        }
+        .iv-map-tools {
+            @apply right-2 top-2 gap-1.5;
+        }
+        .iv-map-control {
+            @apply size-10 min-h-10;
+        }
+        .iv-eventos-panel {
+            @apply row-start-2 rounded-t-none;
+        }
+        .iv-map-handle {
+            @apply relative min-h-16 touch-none select-none py-1.5 pt-3;
+            cursor: grab;
+        }
+        .iv-map-handle:before {
+            content: '';
+            @apply absolute left-1/2 top-1.5 h-1 w-10 -translate-x-1/2 rounded-full bg-slate-300 dark:bg-slate-600;
+        }
+        .iv-map-handle h1 {
+            @apply text-sm;
+        }
+        .iv-map-handle .iv-icon {
+            @apply size-9;
+        }
+        .iv-map-handle .iv-icon svg {
+            transform: rotate(90deg);
+        }
+        [data-panel='abierto'] .iv-map-handle .iv-icon svg {
+            transform: rotate(-90deg);
+        }
+        .iv-map-layout:not([data-panel='abierto']) .iv-map-list-footer,
+        [data-panel='cerrado'] #lista-eventos {
+            display: none;
+        }
+        #lista-eventos {
+            @apply gap-2 px-2 pt-1;
+        }
+        .iv-map-card {
+            scroll-snap-align: start;
+        }
+        [data-panel='medio'] #lista-eventos {
+            scroll-snap-type: y proximity;
+            scroll-padding-top: 4px;
+        }
+        .iv-map-pick {
+            @apply py-2;
+        }
+        .iv-map-pick strong {
+            @apply line-clamp-1;
+        }
+        .iv-map-photo {
+            @apply h-20;
+        }
+        #creditos-mapa {
+            @apply text-[9px];
+        }
+        .iv-map-layout.is-fullscreen {
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+    }
+    @media (max-height: 700px) and (max-width: 980px) {
+        .iv-explore {
+            padding-block: 6px;
+        }
+        .iv-map-search {
+            margin-bottom: 6px;
+            gap: 4px;
+        }
+        .iv-map-layout {
+            --panel: 202px;
+            height: max(320px, calc(100dvh - 238px - env(safe-area-inset-bottom)));
+        }
+        .iv-map-handle {
+            min-height: 56px;
+        }
+        .iv-map-photo {
+            height: 72px;
+        }
+        .iv-map-pick {
+            padding-block: 6px;
+        }
+    }
+    @container (max-height:220px) {
+        .iv-map-tools {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+        }
+        .iv-map-shell .iv-map-tools {
+            top: 6px;
+            right: 6px;
+        }
+        .iv-map-shell .iv-map-legend {
+            right: 54px;
+        }
+        .iv-map-shell #buscar-zona {
+            left: 8px;
+            transform: none;
+            translate: none;
+        }
+    }
+    @media (min-width: 981px) and (max-width: 1279px) {
+        .iv-map-layout {
+            height: max(495px, calc(100dvh - 238px));
+        }
+    }
+    .iv-toast {
+        @apply fixed bottom-24 left-1/2 z-[3000] w-[calc(100%-32px)] max-w-md -translate-x-1/2 rounded-xl bg-slate-900 px-5 py-3 text-center text-sm text-white shadow-xl lg:bottom-7 dark:bg-iv-raised dark:text-iv-text dark:ring-1 dark:ring-iv-line;
+    }
+    .iv-dialog {
+        @apply fixed inset-0 z-[2500] box-border max-h-[85dvh] w-[calc(100%-32px)] max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 text-slate-800 shadow-xl backdrop:bg-slate-950/60 dark:border-iv-line dark:bg-iv-surface dark:text-iv-text;
+    }
+    .iv-stars {
+        @apply flex gap-1;
+    }
+    .iv-stars button {
+        @apply min-h-11 min-w-9 cursor-pointer border-0 bg-transparent text-2xl text-slate-400;
+    }
+    .iv-stars button.seleccionada {
+        @apply text-amber-500;
+    }
+    .iv-empty {
+        @apply rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-600 dark:border-iv-line dark:text-iv-muted;
+    }
+    .iv-stat {
+        @apply flex flex-col items-center gap-1 rounded-xl border border-slate-200 bg-white/60 p-3 text-center dark:border-iv-line dark:bg-iv-raised;
+    }
+    .iv-stat strong {
+        @apply text-2xl text-slate-900 dark:text-iv-text;
+    }
+    .iv-stat span {
+        @apply text-xs text-slate-600 dark:text-iv-muted;
+    }
+    /* Catálogo de Eventos */
+    .iv-quick-dates {
+        @apply grid w-full grid-cols-[.7fr_1fr_1.15fr_.8fr] gap-1.5 lg:flex lg:w-auto;
+    }
+    .iv-quick-dates button,
+    .iv-catalog-groups button,
+    .iv-catalog-period button {
+        @apply inline-flex min-h-11 min-w-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap border-0 bg-transparent px-1 text-xs font-semibold text-slate-600 transition-colors hover:text-violet-700 sm:px-4 sm:text-sm dark:text-iv-muted dark:hover:text-iv-accent;
+    }
+    .iv-quick-dates button {
+        @apply rounded-full border border-slate-200 bg-white hover:bg-violet-50 dark:border-iv-line dark:bg-iv-surface dark:hover:bg-iv-plum;
+    }
+    .iv-quick-dates button[aria-pressed='true'],
+    .iv-active-filter {
+        @apply border-violet-600 bg-violet-600 text-white hover:bg-violet-700 dark:border-iv-action dark:bg-iv-action dark:text-white dark:hover:bg-violet-700;
+    }
+    .iv-feature {
+        @apply relative mb-5 overflow-hidden rounded-2xl bg-slate-950 sm:mb-7 sm:rounded-3xl;
+    }
+    .iv-feature-track {
+        @apply flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain motion-safe:scroll-smooth [scrollbar-width:none];
+    }
+    .iv-feature-item {
+        @apply relative flex w-full shrink-0 snap-start;
+    }
+    .iv-feature-slide {
+        @apply relative isolate flex min-h-64 w-full shrink-0 overflow-hidden text-white no-underline sm:min-h-72 lg:min-h-80;
+    }
+    .iv-feature-slide > img {
+        @apply absolute inset-0 -z-20 size-full object-cover;
+    }
+    .iv-feature-slide::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background:
+            linear-gradient(90deg, rgba(7, 6, 23, 0.94), rgba(12, 9, 28, 0.6) 42%, transparent 83%),
+            linear-gradient(0deg, rgba(6, 5, 15, 0.68), transparent 68%);
+    }
+    .iv-feature-copy {
+        @apply flex min-w-0 w-full flex-col items-start justify-end px-5 py-5 text-white sm:px-9 sm:py-7 lg:px-11;
+    }
+    .iv-feature-label {
+        @apply mb-auto inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-slate-950/55 px-3 py-1.5 text-xs font-semibold backdrop-blur-sm;
+    }
+    .iv-feature-label + div {
+        @apply mt-4 max-w-full text-violet-100 sm:text-sm;
+    }
+    .iv-feature-copy h2 {
+        @apply my-2 line-clamp-2 max-w-full break-words text-2xl font-bold leading-tight tracking-tight text-white sm:max-w-[72%] sm:text-4xl lg:text-[42px];
+    }
+    .iv-feature-copy p {
+        @apply m-0 mt-1 flex max-w-full items-center gap-2 text-xs text-slate-100 sm:text-sm;
+    }
+    .iv-feature-copy svg {
+        @apply shrink-0;
+    }
+    .iv-feature-cta {
+        @apply mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-violet-600 px-4 text-xs font-semibold text-white sm:px-5 sm:text-sm dark:bg-iv-action;
+    }
+    .iv-feature-slide:hover .iv-feature-cta {
+        @apply bg-violet-700;
+    }
+    .iv-feature-track:focus-visible,
+    .iv-feature-slide:focus-visible {
+        @apply outline-2 -outline-offset-4 outline-white;
+    }
+    .iv-feature-arrows {
+        @apply absolute bottom-5 right-4 flex items-center gap-1 rounded-full bg-slate-950/55 text-xs font-semibold text-white backdrop-blur-md sm:bottom-7 sm:right-8 sm:gap-2;
+    }
+    .iv-feature-arrows button {
+        @apply flex size-11 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-white hover:bg-white/15;
+    }
+    .iv-catalog-navigation {
+        @apply flex flex-col gap-3 md:flex-row md:items-center md:justify-between;
+    }
+    .iv-catalog-period {
+        @apply flex gap-4 border-b border-slate-200 sm:gap-6 dark:border-iv-line;
+    }
+    .iv-catalog-period button {
+        @apply flex-1 gap-2 border-b-2 border-transparent px-0 text-sm md:flex-none sm:text-base;
+    }
+    .iv-catalog-period button span {
+        @apply rounded-full bg-slate-100 px-2 py-0.5 text-xs dark:bg-iv-raised;
+    }
+    .iv-catalog-period button span:empty {
+        display: none;
+    }
+    .iv-catalog-period button[aria-pressed='true'] {
+        @apply border-violet-600 text-violet-700 dark:border-iv-accent dark:text-iv-accent;
+    }
+    .iv-catalog-period button[aria-pressed='true'] span {
+        @apply bg-violet-100 dark:bg-iv-plum;
+    }
+    .iv-catalog-groups {
+        @apply grid grid-cols-[.75fr_1fr_1.15fr] gap-1 rounded-2xl border border-slate-200 bg-slate-100 p-1 md:flex dark:border-iv-line dark:bg-iv-surface;
+    }
+    .iv-catalog-groups button {
+        @apply rounded-xl;
+    }
+    .iv-catalog-groups button[aria-pressed='true'] {
+        @apply bg-white text-violet-700 shadow-sm dark:bg-iv-plum dark:text-iv-accent;
+    }
+    .iv-catalog-clear {
+        @apply min-h-10 shrink-0 cursor-pointer border-0 bg-transparent px-1 text-xs font-semibold text-violet-700 dark:text-iv-accent;
+    }
+    [data-pagina='eventos'] #resultados-info a {
+        @apply font-medium text-violet-700 dark:text-iv-accent;
+    }
+    /* Mis entradas */
+    .iv-ticket-tip,
+    .iv-ticket-booking {
+        @apply mt-3 flex gap-2 rounded-xl bg-slate-50 p-3 text-sm leading-relaxed text-slate-600 dark:bg-iv-raised dark:text-iv-muted;
+    }
+    .iv-ticket-booking {
+        @apply my-4 flex-col gap-1;
+    }
+    .iv-ticket-tip svg,
+    .iv-ticket-meta svg {
+        @apply shrink-0 text-violet-600 dark:text-iv-accent;
+    }
+    .iv-ticket-hero {
+        @apply relative mb-5 flex min-h-72 flex-col justify-between overflow-hidden rounded-2xl bg-slate-950 p-4 text-white shadow-sm sm:p-6;
+    }
+    .iv-ticket-hero > img {
+        @apply absolute inset-0 size-full object-cover;
+    }
+    .iv-ticket-hero::after {
+        content: '';
+        @apply pointer-events-none absolute inset-0;
+        background:
+            linear-gradient(0deg, #0b0b19fa, #0b0b19bf 55%, #0b0b191a),
+            linear-gradient(90deg, #151128a6, transparent);
+    }
+    .iv-ticket-hero > div {
+        @apply z-10;
+    }
+    .iv-ticket-meta {
+        @apply my-1 flex min-w-0 items-center gap-2 text-sm text-slate-600 dark:text-iv-muted;
+    }
+    .iv-ticket-hero .iv-ticket-meta {
+        @apply text-white;
+    }
+    .iv-ticket-hero .iv-ticket-meta svg {
+        @apply text-violet-200;
+    }
+    .iv-ticket-options,
+    .iv-ticket-link {
+        @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-semibold text-slate-700 no-underline hover:bg-slate-100 dark:border-iv-line dark:bg-iv-raised dark:text-iv-accent dark:hover:bg-iv-line;
+    }
+    .iv-ticket-hero .iv-ticket-options,
+    .iv-ticket-link {
+        @apply border-white/25 bg-slate-950/60 text-white backdrop-blur-sm hover:bg-slate-950/85;
+    }
+    .iv-ticket-options {
+        @apply size-11 shrink-0 p-0;
+    }
+    .iv-ticket-link {
+        @apply px-5 max-sm:w-full;
+    }
+    .iv-ticket-count {
+        @apply inline-flex min-h-10 items-center gap-2 rounded-full border border-white/20 bg-slate-950/80 px-3 text-sm font-semibold text-white;
+    }
+    .iv-ticket-count svg {
+        @apply text-emerald-300;
+    }
+    .iv-ticket-today .iv-ticket-count {
+        @apply bg-blue-700;
+    }
+    .iv-ticket-today .iv-ticket-count svg {
+        @apply text-white;
+    }
+    .iv-ticket {
+        @apply flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:border-violet-400 dark:border-iv-line dark:bg-iv-surface;
+    }
+    .iv-ticket-photo {
+        @apply relative aspect-[2.45] overflow-hidden bg-iv-raised;
+    }
+    .iv-ticket-photo img {
+        @apply size-full object-cover;
+    }
+    .iv-ticket-photo .iv-ticket-status {
+        @apply absolute left-3 top-3 shadow-sm;
+    }
+    .iv-ticket-status {
+        @apply inline-flex w-fit items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200;
+    }
+    .iv-ticket-status[data-tipo='proxima'] {
+        @apply bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-300;
+    }
+    .iv-ticket-status[data-tipo='hoy'] {
+        @apply bg-blue-100 text-blue-900 dark:bg-blue-950 dark:text-blue-200;
+    }
+    .iv-ticket-status[data-tipo='usada'] {
+        @apply bg-violet-100 text-violet-900 dark:bg-violet-950 dark:text-violet-200;
+    }
+    .iv-ticket-status[data-tipo='cancelada'] {
+        @apply bg-rose-100 text-rose-900 dark:bg-rose-950 dark:text-rose-200;
+    }
+    .iv-ticket strong small {
+        @apply mb-1 block text-xs font-normal text-slate-600 dark:text-iv-muted;
+    }
+    .iv-ticket-tear {
+        @apply relative mx-4 border-t border-dashed border-slate-300 dark:border-iv-muted/45;
+    }
+    .iv-ticket-tear::before,
+    .iv-ticket-tear::after {
+        content: '';
+        @apply absolute -top-2.5 size-5 rounded-full border border-slate-200 bg-slate-50;
+    }
+    [data-tema='oscuro'] .iv-ticket-tear::before,
+    [data-tema='oscuro'] .iv-ticket-tear::after {
+        @apply border-iv-line bg-iv-canvas;
+    }
+    .iv-ticket-tear::before {
+        @apply -left-7;
+    }
+    .iv-ticket-tear::after {
+        @apply -right-7;
+    }
+    .iv-dialog:has(.iv-ticket-full) {
+        @apply m-0 h-dvh max-h-dvh w-full max-w-none rounded-none border-0 bg-slate-50 p-0 dark:bg-iv-canvas;
+    }
+    .iv-dialog:has(.iv-ticket-full) > form {
+        @apply fixed right-3 z-10;
+        top: max(12px, env(safe-area-inset-top));
+    }
+    body:has(.iv-ticket-full) {
+        overflow: hidden;
+    }
+    .iv-ticket-full {
+        @apply flex min-h-dvh items-center justify-center px-3 py-4 text-center;
+        padding-top: max(16px, env(safe-area-inset-top));
+        padding-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+    .iv-ticket-pass {
+        @apply w-full max-w-md rounded-3xl border border-slate-200 bg-white p-5 shadow-lg dark:border-iv-line dark:bg-iv-surface;
+    }
+    .iv-ticket-brand {
+        @apply mx-auto flex w-fit items-center rounded-xl bg-iv-canvas px-4 py-2;
+    }
+    .iv-ticket-brand img {
+        @apply block h-9 w-auto;
+    }
+    #pase-qr {
+        @apply mx-auto my-3 overflow-hidden rounded-xl bg-white;
+        width: min(100%, max(224px, 39dvh), 380px);
+    }
+    #pase-qr svg {
+        @apply block size-full;
+    }
+    .iv-ticket-full summary {
+        @apply text-violet-700 dark:text-iv-accent;
+    }
+    @media (max-width: 380px) {
+        .iv-ticket-pass {
+            @apply p-3;
+        }
+        .iv-app[data-pagina='entradas'] .iv-saved-stat {
+            @apply text-[11px];
+        }
+        .iv-app[data-pagina='entradas'] #app-contenido > header h1 {
+            @apply text-xl;
+        }
+    }
+
+    /* Comunidad */
+    .iv-social-title {
+        @apply m-0 flex items-center gap-2 text-lg font-bold sm:text-xl;
+    }
+    .iv-social-title svg,
+    .iv-social-row > svg {
+        @apply shrink-0 text-violet-600 dark:text-iv-accent;
+    }
+    .iv-social-text {
+        @apply inline-flex min-h-10 cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-sm font-semibold text-violet-700 no-underline hover:underline dark:text-iv-accent;
+    }
+    .iv-social-buttons {
+        @apply flex flex-wrap items-center gap-2;
+    }
+    .iv-social-buttons > * {
+        @apply flex-auto px-3;
+    }
+    .iv-social-profile {
+        @apply flex min-w-0 items-center gap-3 text-inherit no-underline hover:text-violet-700 dark:hover:text-iv-accent;
+    }
+    .iv-social-badge {
+        @apply inline-flex items-center gap-1 rounded-full bg-violet-50 px-2 py-1 text-xs text-violet-800 dark:bg-iv-action/20 dark:text-iv-accent;
+    }
+    .iv-social-row {
+        @apply mb-2 flex min-w-0 items-center gap-3 px-3 py-3 text-sm text-inherit no-underline;
+    }
+    .iv-social-author {
+        @apply flex h-16 items-center pl-3 pr-16 text-sm font-semibold;
+    }
+    .iv-social-author .iv-social-profile {
+        @apply gap-2;
+    }
+    .iv-social-author .iv-social-profile > span:first-child {
+        @apply text-base;
+    }
+    .iv-social-going {
+        @apply mx-4 mb-2 flex items-center gap-2 text-xs font-semibold text-violet-700 dark:text-iv-accent;
+    }
+    .iv-social-info .iv-social-buttons > * {
+        @apply sm:flex-none;
+    }
+    .iv-social-info .iv-label {
+        @apply max-w-sm;
+    }
+    .iv-social-info [data-social='eliminar'] {
+        @apply text-rose-700 dark:text-rose-300;
+    }
+    .iv-social-actions {
+        @apply mx-3 flex flex-wrap items-center justify-end gap-x-1 border-t border-slate-200 py-1.5 dark:border-iv-line;
+    }
+    .iv-social-actions .iv-chip {
+        @apply min-h-10 px-2 text-xs;
+    }
+    .iv-social-actions .iv-social-text {
+        @apply text-[13px];
+    }
+    .iv-social-tabs {
+        @apply mb-5 grid grid-cols-[1fr_1.2fr_1.25fr] gap-1 rounded-xl border border-slate-200 bg-white p-1 dark:border-iv-line dark:bg-iv-surface;
+    }
+    .iv-social-tabs a {
+        @apply flex min-h-11 items-center justify-center rounded-lg text-xs font-semibold text-inherit no-underline sm:text-sm;
+    }
+    .iv-social-podium {
+        @apply my-5 flex items-end justify-center gap-2 sm:gap-4;
+    }
+    .iv-social-podium a {
+        @apply flex min-w-0 flex-1 flex-col items-center gap-2 rounded-2xl border border-slate-200 bg-white px-1 py-4 text-center text-xs text-inherit no-underline shadow-sm sm:text-base dark:border-iv-line dark:bg-iv-surface;
+    }
+    .iv-social-podium a[data-puesto='1'] {
+        @apply order-2 border-amber-400 bg-gradient-to-b from-amber-100/80 to-transparent pt-7 pb-6 dark:from-amber-400/10;
+    }
+    .iv-social-podium a[data-puesto='2'] {
+        @apply order-1;
+    }
+    .iv-social-podium a[data-puesto='3'] {
+        @apply order-3;
+    }
+    .iv-social-podium svg {
+        @apply text-amber-600 dark:text-amber-300;
+    }
+    .iv-social-podium [data-puesto='2'] svg {
+        @apply text-slate-500 dark:text-slate-300;
+    }
+    .iv-social-podium [data-puesto='3'] svg {
+        @apply text-orange-700 dark:text-orange-400;
+    }
+    .iv-social-podium small {
+        @apply text-[11px] sm:text-sm;
+    }
+    .iv-social-active,
+    .iv-social-tabs .iv-social-active,
+    #social-aside .iv-saved-link[aria-current] {
+        @apply border-violet-400 bg-violet-50 text-violet-800 dark:border-violet-500 dark:bg-iv-action/20 dark:text-iv-accent;
+    }
+    #social-nav [aria-current] {
+        @apply border-violet-500 bg-violet-600 text-white dark:bg-iv-action;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        #social-vista {
+            animation: iv-social-enter 150ms ease-out;
+        }
+        @keyframes iv-social-enter {
+            from {
+                opacity: 0.65;
+                transform: translateY(3px);
+            }
+        }
+    }
+    #social-aside .iv-list-mark {
+        @apply size-8 rounded-lg;
+    }
+    #social-aside .iv-list-mark svg {
+        @apply size-4 text-white;
+    }
+    #social-vista .iv-empty {
+        @apply mb-5;
+    }
+    #social-vista .iv-social-profile .iv-muted {
+        @apply text-xs;
+    }
+    #social-vista .iv-social-profile strong {
+        @apply text-sm;
+    }
+    #social-vista .iv-event-card .iv-heart {
+        @apply top-2.5 bg-slate-100 text-violet-700 dark:bg-iv-raised dark:text-iv-accent;
+    }
+    #social-vista .iv-event-card .iv-heart[aria-pressed='true'] {
+        @apply bg-violet-600 text-white;
+    }
+    @media (max-width: 380px) {
+        .iv-social-buttons > * {
+            @apply gap-1 px-2 text-xs;
+        }
+        .iv-social-tabs {
+            @apply gap-0;
+        }
+        .iv-social-tabs a {
+            @apply text-[11px];
+        }
+        .iv-app[data-pagina='comunidad'] .iv-saved-stat {
+            @apply text-[11px];
+        }
+    }
+
+    /* Guardados */
+    .iv-saved-stats {
+        @apply mb-4 grid grid-cols-3 gap-2 sm:gap-3;
+    }
+    .iv-saved-stat,
+    .iv-saved-link {
+        @apply flex items-center gap-2 rounded-xl text-sm font-semibold text-slate-700 no-underline transition hover:bg-violet-50 dark:text-iv-text dark:hover:bg-iv-raised;
+    }
+    .iv-saved-stat {
+        @apply flex-col justify-center gap-1 rounded-2xl border border-slate-200 bg-white py-3 text-xs shadow-sm sm:flex-row sm:gap-3 sm:p-5 sm:text-base dark:border-iv-line dark:bg-iv-surface;
+    }
+    .iv-saved-stat strong {
+        @apply order-first text-xl sm:order-last sm:text-2xl;
+    }
+    .iv-saved-stat svg {
+        @apply order-first sm:size-6;
+    }
+    .iv-saved-stat span {
+        @apply max-sm:order-last;
+    }
+    .iv-saved-link {
+        @apply min-h-11 px-3;
+    }
+    .iv-saved-link strong {
+        @apply ml-auto text-xs;
+    }
+    .iv-saved-stats svg,
+    .iv-saved-link svg,
+    .iv-saved-group summary svg,
+    .iv-saved-dialog .iv-btn-light > svg {
+        @apply text-violet-600 dark:text-iv-accent;
+    }
+    .iv-saved-link[aria-current],
+    .iv-saved-stat[aria-current],
+    .iv-saved-action[aria-pressed='true'],
+    .iv-saved-dialog [aria-pressed='true'],
+    .iv-saved-group button[aria-pressed='true']:not(.iv-heart) {
+        @apply border-violet-400 bg-violet-50 text-violet-800 dark:border-violet-500 dark:bg-iv-action/20 dark:text-iv-accent;
+    }
+    .iv-list-strip,
+    .iv-saved-filters {
+        @apply flex min-w-0 gap-2 overflow-x-auto pb-2;
+        scrollbar-width: thin;
+    }
+    .iv-selecting {
+        @apply sticky top-0 z-20 bg-slate-50 py-1 dark:bg-iv-canvas;
+    }
+    .iv-selecting > div {
+        @apply mb-0;
+    }
+    @media (max-width: 980px) {
+        .iv-list-strip,
+        .iv-saved-filters {
+            scrollbar-width: none;
+        }
+        .iv-list-strip::-webkit-scrollbar,
+        .iv-saved-filters::-webkit-scrollbar {
+            display: none;
+        }
+    }
+    @media (max-width: 360px) {
+        .iv-app[data-pagina='favoritos'] #app-contenido > header .iv-btn svg {
+            @apply hidden;
+        }
+        .iv-app[data-pagina='favoritos'] #app-contenido > header .iv-btn {
+            @apply px-2 text-xs;
+        }
+        .iv-app[data-pagina='favoritos'] #app-contenido > header h1 {
+            @apply text-xl;
+        }
+    }
+    .iv-list-strip {
+        @apply mb-2 snap-x;
+    }
+    .iv-list-strip .iv-list-tile {
+        @apply w-64 shrink-0 snap-start;
+    }
+    .iv-list-tile {
+        @apply flex min-w-0 items-center rounded-xl border border-slate-200 bg-white text-sm hover:border-violet-400 dark:border-iv-line dark:bg-iv-surface;
+    }
+    .iv-list-tile[data-activa='true'] {
+        @apply border-violet-500;
+    }
+    .iv-list-tile a {
+        @apply flex min-w-0 flex-1 items-center gap-2 p-2 pr-0 text-inherit no-underline;
+    }
+    .iv-list-cover {
+        @apply relative grid size-12 shrink-0 grid-cols-2 grid-rows-2 gap-0.5 overflow-hidden rounded-lg;
+    }
+    .iv-list-cover img {
+        @apply h-full w-full object-cover;
+    }
+    .iv-list-cover[data-fotos='1'] img {
+        @apply col-span-2 row-span-2;
+    }
+    .iv-list-cover[data-fotos='2'] img,
+    .iv-list-cover[data-fotos='3'] img:first-child {
+        @apply row-span-2;
+    }
+    .iv-list-mark {
+        @apply inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-white;
+    }
+    .iv-list-cover .iv-list-mark {
+        @apply absolute bottom-0 right-0 size-5 rounded-md;
+    }
+    .iv-list-cover .iv-list-mark svg {
+        @apply size-3;
+    }
+    .iv-list-cover[data-fotos='0'] .iv-list-mark {
+        @apply size-full;
+    }
+    .iv-list-cover[data-fotos='0'] svg {
+        @apply size-6;
+    }
+    .iv-saved-filters {
+        @apply mt-3;
+    }
+    .iv-saved-filters .iv-chip {
+        @apply min-h-10;
+    }
+    .iv-saved-group {
+        @apply mb-4;
+    }
+    .iv-saved-group summary {
+        @apply flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 font-bold dark:border-iv-line dark:bg-iv-surface;
+    }
+    .iv-saved-group summary::-webkit-details-marker {
+        display: none;
+    }
+    .iv-saved-group summary small {
+        @apply rounded-full bg-slate-100 px-2 py-1 text-xs text-slate-600 dark:bg-iv-raised dark:text-iv-muted;
+    }
+    .iv-saved-group[open] summary svg:last-child {
+        @apply rotate-90;
+    }
+    .iv-saved-actions {
+        @apply mx-3 mb-2 flex justify-around border-t border-slate-200 pt-1 dark:border-iv-line;
+    }
+    .iv-saved-action {
+        @apply inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border-0 bg-transparent p-0 text-sm text-slate-600 hover:bg-violet-100 hover:text-violet-700 dark:text-iv-muted dark:hover:bg-iv-raised dark:hover:text-iv-accent;
+    }
+    .iv-dialog:has(.iv-saved-dialog:not(.iv-ticket-full)) > form {
+        @apply absolute right-3 top-3;
+    }
+    .iv-saved-dialog fieldset {
+        @apply m-0 min-w-0 border-0 p-0 text-sm font-semibold;
+    }
+    .iv-saved-radios {
+        @apply mt-2 flex flex-wrap gap-2;
+    }
+    .iv-saved-radios label {
+        @apply relative cursor-pointer;
+    }
+    .iv-saved-radios input {
+        @apply absolute opacity-0;
+    }
+    .iv-saved-radios span {
+        @apply flex size-11 items-center justify-center rounded-xl border border-slate-200 dark:border-iv-line;
+    }
+    .iv-saved-radios i {
+        @apply block size-6 rounded-full;
+    }
+    .iv-saved-radios input:checked + span {
+        @apply border-violet-500 bg-violet-50 text-violet-700 ring-1 ring-violet-500 dark:bg-iv-action/20 dark:text-iv-accent;
+    }
+    .iv-saved-radios input:focus-visible + span {
+        @apply outline-2 outline-offset-2 outline-violet-500;
+    }
+
+    .iv-discovery-card {
+        @apply flex flex-col hover:border-violet-300 dark:hover:border-violet-500;
+    }
+    .iv-discovery-card > a {
+        @apply flex flex-1 flex-col text-inherit no-underline;
+    }
+    .iv-discovery-card .iv-heart {
+        @apply right-3 top-3 size-11 bg-slate-950/65;
+    }
+    .iv-discovery-card .iv-heart[aria-pressed='true'] {
+        @apply bg-violet-600;
+    }
+    .iv-discovery-card .iv-heart[aria-pressed='true'] svg {
+        fill: currentColor;
+    }
+    .iv-discovery-card p {
+        @apply m-0 mt-2 flex min-w-0 items-center gap-2 text-[13px] text-slate-600 dark:text-iv-muted;
+    }
+    .iv-discovery-card p svg {
+        @apply shrink-0 text-violet-600 dark:text-iv-accent;
+    }
+    .iv-discovery-photo {
+        @apply block aspect-[2/1] w-full object-cover transition-transform duration-300;
+    }
+    .iv-discovery-card > a:hover img {
+        @apply motion-safe:scale-105;
+    }
+    .iv-discovery-status {
+        @apply absolute bottom-3 left-3 rounded-full bg-slate-950/80 px-3 py-1 text-xs font-semibold text-white;
+    }
+    .iv-discovery-foot {
+        @apply mx-4 mt-auto flex items-center justify-between gap-2 border-t border-slate-200 py-3 text-xs dark:border-iv-line;
+    }
+    .iv-discovery-foot span,
+    .iv-discovery-foot strong {
+        @apply flex items-center gap-1.5;
+    }
+    .iv-discovery-foot strong {
+        @apply text-violet-700 dark:text-iv-accent;
+    }
+    @media (width < 380px) {
+        .iv-feature-copy {
+            @apply px-3;
+        }
+        .iv-feature-arrows {
+            @apply right-2 gap-0;
+        }
+        .iv-feature-cta {
+            @apply px-3;
+        }
+        .iv-catalog-groups button {
+            @apply gap-1 text-[11px];
+        }
+    }
+    /* Ficha de evento. El contenido y los controles son los mismos en ambas vistas. */
+    .iv-detail {
+        @apply grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1.9fr)_minmax(21rem,1fr)] lg:gap-6;
+        overflow-wrap: anywhere;
+    }
+    .iv-detail-hero {
+        @apply relative isolate flex min-h-64 flex-col justify-between gap-16 overflow-hidden rounded-2xl bg-slate-950 p-3 text-white sm:min-h-80 sm:p-5 lg:min-h-96;
+    }
+    .iv-detail-hero > img {
+        @apply absolute inset-0 -z-20 size-full object-cover;
+    }
+    .iv-detail-hero::before {
+        content: '';
+        @apply absolute inset-0 -z-10;
+        background: linear-gradient(180deg, #0708184d, #07081814 25%, #070818a8 68%, #070818f5);
+    }
+    .iv-detail-hero .iv-icon {
+        @apply border-white/25 bg-slate-950/65 text-white backdrop-blur-sm hover:bg-violet-700;
+    }
+    .iv-detail-hero [aria-pressed='true'] {
+        @apply bg-violet-600;
+    }
+    .iv-detail-hero [aria-pressed='true'] svg {
+        fill: currentColor;
+    }
+    .iv-detail-hero .iv-badge {
+        @apply text-xs;
+    }
+    .iv-detail-side {
+        @apply grid min-w-0 gap-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:gap-4;
+    }
+    @media (min-width: 981px) and (min-height: 740px) {
+        .iv-detail-side {
+            position: sticky;
+            top: 1rem;
+            max-height: min(calc(100dvh - 2rem), var(--alto-lateral, 100dvh));
+            grid-auto-rows: max-content;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-gutter: stable;
+        }
+    }
+    .iv-detail-summary {
+        @apply min-w-0 rounded-2xl border border-slate-200 bg-white p-2 sm:p-3 dark:border-iv-line dark:bg-iv-surface;
+    }
+    .iv-detail-facts {
+        @apply grid grid-cols-2 gap-1;
+    }
+    .iv-detail-facts button {
+        @apply grid min-h-14 min-w-0 cursor-pointer grid-cols-[auto_minmax(0,1fr)] content-start items-center gap-x-1.5 gap-y-1 rounded-xl border-0 bg-transparent p-2 text-left text-inherit hover:bg-violet-50 dark:hover:bg-iv-plum;
+    }
+    .iv-detail-facts small {
+        @apply text-xs font-medium text-slate-600 dark:text-iv-muted;
+    }
+    .iv-detail-facts button > svg {
+        @apply text-violet-600 dark:text-iv-accent;
+    }
+    .iv-detail-facts strong {
+        @apply col-span-2 text-sm leading-snug;
+    }
+    .iv-detail-facts [data-destino='valoraciones'] strong {
+        @apply flex flex-wrap items-center gap-x-2 gap-y-1;
+    }
+    .iv-detail-stars {
+        @apply relative flex shrink-0 text-slate-400 dark:text-slate-500;
+    }
+    .iv-detail-stars > span {
+        @apply absolute inset-y-0 left-0 flex overflow-hidden text-amber-600 dark:text-amber-400;
+    }
+    .iv-detail-stars svg {
+        @apply shrink-0 fill-current;
+    }
+    .iv-detail-actions {
+        @apply flex items-stretch justify-center gap-2 lg:mt-3 lg:border-t lg:border-slate-200 lg:pt-4 dark:lg:border-iv-line;
+    }
+    .iv-detail-actions > * {
+        @apply px-2 text-xs sm:text-sm;
+    }
+    .iv-detail-actions .iv-btn {
+        @apply min-w-0 flex-1;
+    }
+    .iv-detail-actions svg {
+        @apply shrink-0;
+    }
+    .iv-detail-actions [aria-pressed='true'] {
+        @apply border-violet-500 bg-violet-50 text-violet-700 dark:bg-iv-plum dark:text-iv-accent;
+    }
+    @media (max-width: 980px) {
+        .iv-detail-actions {
+            @apply fixed inset-x-0 bottom-0 z-[1050] border-t border-slate-200 bg-white/95 px-4 pt-3 shadow-lg backdrop-blur dark:border-iv-line dark:bg-iv-surface/95;
+            padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+        }
+        .iv-detail-actions .iv-btn-light {
+            @apply min-w-[35%];
+        }
+        .iv-app[data-pagina='evento'] {
+            padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+        }
+        .iv-app[data-pagina='evento'] :is(input, textarea, select, button, summary, a) {
+            scroll-margin-bottom: calc(5rem + env(safe-area-inset-bottom));
+        }
+    }
+    .iv-detail .iv-detail-block {
+        @apply scroll-mt-5 py-2;
+    }
+    .iv-detail-block[open] {
+        @apply pb-5;
+    }
+    .iv-detail-block > summary {
+        @apply flex min-h-11 cursor-pointer list-none items-center gap-3 text-base font-semibold;
+    }
+    .iv-detail-block > summary::-webkit-details-marker {
+        display: none;
+    }
+    .iv-detail-block > summary svg {
+        @apply shrink-0 text-violet-600 dark:text-iv-accent;
+    }
+    .iv-detail-block > summary svg:last-child {
+        @apply rotate-90 transition-transform;
+    }
+    .iv-detail-block[open] > summary svg:last-child {
+        @apply -rotate-90;
+    }
+    .iv-detail .iv-detail-tabs {
+        grid-template-columns: 1.2fr 0.7fr 1.2fr;
+    }
+    .iv-detail-tabs button {
+        @apply leading-tight;
+    }
+    .iv-detail-tabs span {
+        @apply mt-0.5 font-normal;
+    }
+    .iv-detail [hidden] {
+        display: none;
+    }
+    .iv-related {
+        @apply grid snap-x snap-mandatory auto-cols-[85%] grid-flow-col gap-4 overflow-x-auto pb-3 motion-safe:scroll-smooth sm:auto-cols-[calc((100%-1rem)/2)] lg:auto-cols-[calc((100%-2rem)/3)] xl:auto-cols-[calc((100%-3rem)/4)];
+        scrollbar-width: thin;
+    }
+    .iv-related article {
+        @apply snap-start;
+    }
+    #pasos-sugerencias button:disabled {
+        @apply cursor-default opacity-40;
+    }
+
+    .iv-profile-layout {
+        @apply mx-auto max-w-5xl;
+    }
+    .iv-preview-bar {
+        @apply sticky top-0 z-40 flex items-center justify-between gap-2 border-b border-violet-200 bg-violet-50 px-3 py-2 text-xs font-semibold text-violet-800 sm:justify-center sm:gap-6 sm:text-sm dark:border-iv-line dark:bg-iv-plum dark:text-iv-accent;
+    }
+    .iv-preview-bar span {
+        @apply flex items-center gap-2;
+    }
+    .iv-preview-bar .iv-btn-light {
+        @apply shrink-0 px-2 text-xs sm:px-4 sm:text-sm;
+    }
+    .iv-dialog:has(.iv-settings) > form {
+        @apply absolute right-4 top-4;
+    }
+    .iv-settings .iv-profile-card-heading {
+        @apply min-h-11 gap-3 pr-12;
+    }
+    .iv-settings-options {
+        @apply max-h-[calc(85dvh-160px)] min-h-24 overflow-y-auto overscroll-contain px-1;
+    }
+    .iv-settings .iv-profile-row strong {
+        @apply break-normal;
+    }
+    .iv-setting {
+        @apply flex min-h-14 items-center justify-between gap-4 py-3 text-sm;
+    }
+    label.iv-setting {
+        @apply cursor-pointer;
+    }
+    .iv-setting + .iv-setting {
+        @apply border-t border-slate-200 dark:border-iv-line;
+    }
+    .iv-setting small {
+        @apply mt-1 block text-xs leading-relaxed text-slate-600 dark:text-iv-muted;
+    }
+    .iv-app :is(.iv-setting, .iv-eq-form) input[role='switch'] {
+        @apply relative h-6 w-11 appearance-none rounded-full border-0 bg-slate-500 p-0 transition-colors checked:bg-violet-600 dark:checked:bg-iv-action;
+    }
+    :is(.iv-setting, .iv-eq-form) input[role='switch']::before {
+        content: '';
+        @apply absolute top-1 left-1 size-4 rounded-full bg-white shadow-sm transition-transform;
+    }
+    :is(.iv-setting, .iv-eq-form) input[role='switch']:checked::before {
+        @apply translate-x-5;
+    }
+    @media (forced-colors: active) {
+        .iv-app :is(.iv-setting, .iv-eq-form) input[role='switch'] {
+            appearance: auto;
+        }
+        :is(.iv-setting, .iv-eq-form) input[role='switch']::before {
+            content: none;
+        }
+    }
+    .iv-profile-icon {
+        @apply flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-violet-700 no-underline transition-colors hover:bg-violet-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500 dark:border-iv-line dark:bg-iv-raised dark:text-iv-accent dark:hover:bg-iv-accent/15;
+    }
+    .iv-profile-identity {
+        @apply flex items-center gap-4 py-2 sm:gap-6;
+    }
+    [data-pagina='perfil'] .iv-admin-bar {
+        @apply mb-0;
+    }
+    .iv-profile-role {
+        @apply my-2 mr-2 inline-flex items-center gap-1.5 rounded-full bg-violet-100 px-2.5 py-1.5 text-xs font-semibold text-violet-800 dark:bg-iv-plum dark:text-iv-accent;
+    }
+    .iv-profile-progress {
+        @apply mt-3 max-w-md text-xs text-slate-600 dark:text-iv-muted;
+    }
+    .iv-profile-progress > div {
+        @apply mb-2 flex justify-between gap-2;
+    }
+    .iv-profile-progress strong {
+        @apply shrink-0 font-semibold text-violet-700 dark:text-iv-accent;
+    }
+    .iv-profile-progress progress {
+        @apply block h-2 w-full appearance-none overflow-hidden rounded-full border-0 bg-slate-200 dark:bg-iv-raised;
+    }
+    .iv-profile-progress progress::-webkit-progress-bar {
+        background: transparent;
+    }
+    .iv-profile-progress progress::-webkit-progress-value {
+        @apply rounded-full bg-gradient-to-r from-sky-500 to-violet-500;
+    }
+    .iv-profile-progress progress::-moz-progress-bar {
+        @apply rounded-full bg-gradient-to-r from-sky-500 to-violet-500;
+    }
+    @media (width < 380px) {
+        .iv-profile-layout > header .iv-btn {
+            @apply text-xs;
+        }
+    }
+    .iv-profile-avatar {
+        @apply h-24 w-24 rounded-full bg-gradient-to-br from-sky-400 to-violet-600 p-1 sm:h-32 sm:w-32;
+    }
+    .iv-profile-avatar > span {
+        @apply border-4 border-white text-3xl dark:border-iv-surface;
+    }
+    .iv-profile-camera {
+        @apply absolute -bottom-1 -right-1 flex h-11 w-11 items-center justify-center rounded-full border-4 border-slate-50 bg-violet-100 text-violet-700 no-underline hover:bg-violet-200 focus-visible:outline-2 focus-visible:outline-violet-500 dark:border-iv-canvas dark:bg-iv-plum dark:text-iv-accent;
+    }
+    .iv-profile-level {
+        @apply inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-sky-600 to-violet-600 px-3 py-1.5 text-xs font-semibold text-white no-underline hover:brightness-110;
+    }
+    .iv-profile-stats {
+        @apply mt-5 grid scroll-mt-20 grid-cols-4 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-iv-line dark:bg-iv-surface;
+    }
+    .iv-profile-stats button {
+        @apply flex min-w-0 cursor-pointer flex-col items-center gap-1 border-0 bg-transparent px-1 py-4 text-center transition-colors hover:bg-violet-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violet-500 dark:hover:bg-violet-400/10;
+    }
+    .iv-profile-stats button + button {
+        @apply border-l border-slate-200 dark:border-iv-line;
+    }
+    .iv-profile-stats button[aria-expanded='true'] {
+        @apply bg-violet-100 shadow-[inset_0_-3px_0_#8b5cf6] dark:bg-iv-plum;
+    }
+    .iv-profile-stats svg {
+        @apply mb-1 h-6 w-6 text-violet-600 dark:text-iv-accent;
+    }
+    .iv-profile-stats strong {
+        @apply text-xl font-bold leading-tight text-slate-900 sm:text-2xl dark:text-iv-text;
+    }
+    .iv-profile-stats span {
+        @apply text-[11px] leading-4 text-slate-600 sm:text-xs dark:text-iv-muted;
+    }
+    .iv-profile-detail {
+        @apply flex min-w-0 items-center gap-3 rounded-xl bg-slate-50 p-3 text-sm dark:bg-iv-raised;
+    }
+    .iv-profile-detail > svg {
+        @apply shrink-0 text-violet-600 dark:text-iv-accent;
+    }
+    .iv-profile-detail small {
+        @apply mt-1 block text-xs text-slate-600 dark:text-iv-muted;
+    }
+    .iv-profile-card {
+        @apply min-w-0 rounded-2xl border border-slate-200 bg-white px-4 pb-4 pt-3 sm:px-5 dark:border-iv-line dark:bg-iv-surface;
+    }
+    .iv-profile-card-heading {
+        @apply mb-2 flex min-w-0 items-center justify-between gap-1;
+    }
+    .iv-profile-card-heading h2 {
+        @apply m-0 flex min-w-0 items-center gap-3 text-base font-semibold sm:text-lg;
+    }
+    .iv-profile-card-heading h2 svg {
+        @apply h-6 w-6 shrink-0 text-violet-600 dark:text-iv-accent;
+    }
+    .iv-profile-edit {
+        @apply flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-violet-600 no-underline transition-colors hover:bg-violet-50 focus-visible:outline-2 focus-visible:outline-violet-500 dark:text-iv-accent dark:hover:bg-violet-400/10;
+    }
+    .iv-profile-row {
+        @apply flex min-w-0 items-center gap-3 rounded-lg py-3 text-slate-800 no-underline hover:bg-violet-50/60 focus-visible:outline-2 focus-visible:outline-violet-500 dark:text-iv-text dark:hover:bg-violet-400/5;
+    }
+    .iv-profile-row + .iv-profile-row {
+        @apply rounded-t-none border-t border-slate-200 dark:border-iv-line;
+    }
+    .iv-profile-row > svg {
+        @apply shrink-0 text-violet-600 dark:text-iv-accent;
+    }
+    .iv-profile-row > span {
+        @apply flex min-w-0 flex-1 flex-col gap-1;
+    }
+    .iv-profile-row small {
+        @apply text-xs text-slate-600 dark:text-iv-muted;
+    }
+    .iv-profile-row strong {
+        @apply break-all text-sm font-semibold;
+    }
+    .iv-profile-interest {
+        @apply inline-flex max-w-full items-center gap-2 rounded-full border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-medium break-words text-violet-800 dark:border-iv-line dark:bg-iv-raised dark:text-iv-accent;
+    }
+    .iv-profile-interest svg {
+        @apply shrink-0;
+    }
+    .iv-interest-option {
+        @apply flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 px-2 py-2 text-xs font-medium hover:bg-violet-50 dark:border-iv-line dark:hover:bg-iv-raised;
+    }
+    .iv-interest-option svg {
+        @apply text-violet-600 dark:text-iv-accent;
+    }
+    .iv-interest-option:has(:checked) {
+        @apply border-violet-500 bg-violet-50 text-violet-900 dark:bg-iv-plum dark:text-iv-text;
+    }
+    .iv-agenda-filters {
+        @apply grid grid-cols-[1fr_1.25fr_1fr] gap-1 rounded-xl bg-slate-100 p-1 dark:bg-iv-canvas;
+    }
+    .iv-agenda-filters button {
+        @apply min-h-11 min-w-0 cursor-pointer rounded-lg border-0 bg-transparent px-0 text-xs font-semibold text-slate-600 hover:text-violet-700 sm:text-sm dark:text-iv-muted dark:hover:text-iv-accent;
+    }
+    .iv-agenda-filters button[aria-pressed='true'] {
+        @apply bg-white text-violet-700 shadow-sm dark:bg-iv-plum dark:text-iv-accent;
+    }
+    .iv-agenda-date {
+        @apply flex size-12 shrink-0 flex-col items-center justify-center rounded-xl bg-violet-50 text-xs font-medium uppercase text-violet-700 dark:bg-iv-plum dark:text-iv-accent;
+    }
+    .iv-agenda-date b {
+        @apply text-lg leading-tight;
+    }
+    .iv-created-toggle {
+        @apply flex min-h-11 cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-left text-base font-semibold text-inherit hover:text-violet-600 sm:text-lg dark:hover:text-iv-accent;
+    }
+    .iv-created-toggle[aria-expanded='true'] svg {
+        @apply rotate-90;
+    }
+    .iv-profile-links {
+        @apply grid grid-cols-2 gap-2;
+    }
+    .iv-profile-links :is(a, button) {
+        @apply flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border-0 bg-slate-100 px-1 py-2 text-center text-xs font-semibold text-slate-700 no-underline hover:bg-violet-100 dark:bg-iv-raised dark:text-iv-text dark:hover:bg-iv-plum;
+    }
+    .iv-profile-links svg {
+        @apply shrink-0 text-violet-600 dark:text-iv-accent;
+    }
+    [data-tema='oscuro'] {
+        --morado: var(--color-iv-accent);
+        --morado-oscuro: var(--color-iv-text);
+        --violeta: var(--color-iv-accent);
+        --lila: var(--color-iv-raised);
+        --lila-claro: var(--color-iv-canvas);
+        --texto: var(--color-iv-text);
+        --texto-suave: var(--color-iv-muted);
+        --borde: var(--color-iv-line);
+        --blanco: var(--color-iv-surface);
+        --sombra: 0 10px 25px rgb(0 0 0 / 0.16);
+        --morado-claro: var(--color-iv-raised);
+        --fondo-admin: var(--color-iv-canvas);
+        --texto-admin: var(--color-iv-text);
+        --texto-admin-suave: var(--color-iv-muted);
+        --borde-admin: var(--color-iv-line);
+        background-color: var(--color-iv-canvas);
+    }
+    [data-tema='oscuro'] body {
+        @apply bg-iv-canvas bg-none text-iv-text;
+    }
+    [data-tema='oscuro']
+        :is(
+            .tarjeta,
+            .tarjeta-portada,
+            .tarjeta-caracteristica,
+            .perfil-tarjeta,
+            .contenedor,
+            .formulario-evento,
+            .tarjeta-evento,
+            .seccion-acerca,
+            .tabla-contenedor,
+            .perfil-formulario
+        ) {
+        @apply border-iv-line bg-iv-surface text-iv-text;
+    }
+    [data-tema='oscuro'] :where(input, select, textarea) {
+        @apply border-iv-muted/40 bg-iv-field text-iv-text;
+    }
+    [data-tema='oscuro'] :is(.pie-pagina, .perfil-ayuda, .seccion-empresa) {
+        @apply border-iv-line bg-iv-canvas text-iv-muted;
+    }
+    [data-tema='oscuro'] :is(.boton, .boton-guardar, .boton-menu) {
+        @apply bg-iv-action text-white hover:bg-violet-700;
+    }
+    [data-tema='oscuro'] .enlace-saltar {
+        @apply bg-iv-raised text-iv-text;
+    }
+    [data-tema='claro'] .admin-page .boton-admin {
+        @apply bg-violet-700 text-white hover:bg-violet-800;
+    }
+    [data-tema='claro'] .panel-tabla-admin {
+        @apply border-slate-200 bg-white shadow-sm;
+    }
+    [data-tema='claro'] .panel-tabla-cabecera {
+        @apply border-slate-200 text-slate-900;
+    }
+    [data-tema='claro'] .panel-tabla-cabecera span {
+        @apply text-slate-600;
+    }
+    [data-tema='claro'] .admin-page .tabla-listado {
+        @apply text-slate-800;
+    }
+    [data-tema='claro'] .admin-page .tabla-listado :is(th, td) {
+        @apply border-slate-200;
+    }
+    [data-tema='claro'] .admin-page .tabla-listado th,
+    [data-tema='claro'] .admin-page .tabla-listado :is(.rol-listado, .estado-listado) {
+        @apply bg-violet-50 text-violet-900;
+    }
+    [data-tema='claro'] .admin-page .tabla-listado tr:nth-child(even) {
+        @apply bg-slate-50;
+    }
+    [data-tema='oscuro'] .admin-page {
+        @apply bg-iv-canvas bg-none text-iv-text;
+    }
+    [data-tema='oscuro']
+        :is(
+            .formulario-admin,
+            .panel-tabla-admin,
+            .buscador-admin,
+            .tabla-admin,
+            .tabla-listado,
+            .panel-tabla-cabecera
+        ) {
+        @apply border-iv-line bg-iv-surface bg-none text-iv-text;
+    }
+    [data-tema='oscuro'] .admin-page :is(h1, h2, h3, label, td) {
+        @apply text-iv-text;
+    }
+    [data-tema='oscuro'] .admin-page p:where(:not(.error)) {
+        @apply text-iv-muted;
+    }
+    [data-tema='oscuro'] .admin-page :is(th, tr:nth-child(even)) {
+        @apply border-iv-line bg-iv-raised text-iv-text;
+    }
+    [data-tema='oscuro'] .admin-page :is(a, button):focus-visible {
+        @apply outline-2 outline-offset-2 outline-iv-accent;
+    }
+    [data-tema='oscuro'] .admin-page .boton-admin {
+        @apply bg-iv-action text-white hover:bg-violet-700;
+    }
+    [data-tema='oscuro'] .admin-page .etiqueta-admin,
+    [data-tema='oscuro'] .admin-page .tabla-listado :is(.estado-listado, .rol-listado, .accion-editar) {
+        @apply bg-iv-accent/15 text-iv-accent;
+    }
+    [data-tema='oscuro'] .admin-page .tabla-listado .accion-eliminar {
+        @apply bg-rose-400/15 text-rose-300;
+    }
+    [data-tema='oscuro'] .admin-page .tabla-listado :is(th, td) {
+        @apply border-iv-line;
+    }
+    [data-tema='oscuro'] .admin-page .tabla-listado th {
+        @apply bg-iv-raised text-iv-muted;
+    }
+    [data-tema='oscuro'] .panel-tabla-cabecera span {
+        @apply text-iv-muted;
+    }
+    [data-tema='oscuro'] :is(.panel-tabla-admin, .admin-page form:not(.accion-formulario)) {
+        box-shadow: var(--sombra);
+    }
+    [data-tema='oscuro'] .admin-page .buscador-admin {
+        @apply bg-transparent shadow-none;
+    }
+    [data-tema='oscuro'] .mapa-admin {
+        @apply border-iv-line;
+    }
+    [data-tema='oscuro'] .campo-perfil input:disabled {
+        @apply bg-iv-field text-iv-muted;
+    }
+    [data-tema='oscuro'] .estado-perfil {
+        @apply text-teal-300;
+    }
+    .iv-app :is(a, button, input, select, textarea):focus-visible {
+        @apply outline-2 outline-offset-2 outline-violet-500;
+    }
+}
+
+/* Ajustes compartidos: misma escala y contraste en las pantallas nuevas y anteriores. */
+@layer components {
+    body {
+        @apply font-sans antialiased;
+    }
+    button,
+    input,
+    select,
+    textarea {
+        font-family: inherit;
+    }
+    .iv-temas {
+        @apply relative isolate inline-grid h-11 w-[124px] shrink-0 grid-cols-3 items-center rounded-full border-0 bg-slate-200/80 p-0.5 text-slate-600 dark:bg-iv-surface dark:text-iv-muted;
+    }
+    .iv-temas button {
+        @apply relative z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-inherit transition-colors duration-200 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500 dark:hover:text-iv-text motion-reduce:transition-none;
+    }
+    .iv-temas button[aria-checked='true'] {
+        @apply text-slate-900 dark:text-iv-accent;
+    }
+    .iv-temas svg {
+        @apply h-[18px] w-[18px];
+    }
+    .iv-tema-indicador {
+        @apply pointer-events-none absolute left-1 top-1 h-9 w-9 rounded-full bg-white shadow-sm transition-transform duration-200 ease-out dark:bg-iv-plum motion-reduce:transition-none;
+    }
+    .iv-temas[data-elegido='claro'] .iv-tema-indicador {
+        @apply translate-x-10;
+    }
+    .iv-temas[data-elegido='oscuro'] .iv-tema-indicador {
+        @apply translate-x-20;
+    }
+    .iv-cambiando-tema
+        :is(body, header, footer, .iv-panel, .iv-input, .iv-auth-card, .iv-bottom-nav, .iv-btn-light) {
+        @apply transition-colors duration-200 motion-reduce:transition-none;
+    }
+    .iv-logo-tematico {
+        @apply relative mb-5 h-12 w-36;
+    }
+    .iv-logo-tematico img {
+        @apply h-full w-full object-contain;
+    }
+    /* El pin ocupa el primer 27% del PNG. En fondo claro solo teñimos las letras. */
+    html:not([data-tema='oscuro']) .iv-logo-tematico::after {
+        @apply absolute inset-0 bg-slate-900;
+        content: '';
+        mask: url('../img/ivento-horizontal.png') center / contain no-repeat;
+        clip-path: inset(0 0 0 27%);
+    }
+    .iv-back,
+    .enlace-volver a {
+        @apply inline-flex min-h-11 items-center text-sm font-medium text-slate-600 no-underline hover:text-violet-600 dark:text-iv-muted dark:hover:text-iv-accent;
+    }
+    .pagina-autenticacion .enlace-volver {
+        @apply mx-auto mt-2 mb-0 w-[calc(100%-32px)] max-w-[440px];
+    }
+    .pagina-autenticacion .iv-auth-card {
+        @apply mx-auto mt-1 mb-6 w-[calc(100%-32px)] max-w-[440px] flex-none rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 dark:border-iv-line dark:bg-iv-surface;
+    }
+    .iv-auth-card .titulo-formulario {
+        @apply mb-2 text-left text-2xl font-bold tracking-tight text-slate-900 dark:text-iv-text;
+    }
+    .iv-auth-card .introduccion-formulario {
+        @apply mt-0 mb-6 text-left text-sm leading-6 text-slate-600 dark:text-iv-muted;
+    }
+    .iv-auth-card .formulario {
+        @apply gap-4;
+    }
+    .iv-auth-card .campo-formulario label {
+        @apply text-sm font-semibold;
+    }
+    .iv-auth-card input:not([type='checkbox']) {
+        @apply text-base;
+    }
+    .iv-auth-card .validacion {
+        @apply rounded-xl bg-slate-50 px-3 py-2.5 text-slate-600 dark:bg-iv-raised dark:text-iv-muted;
+    }
+    .iv-auth-card .titulo-requisitos,
+    .iv-auth-card .validacion-item {
+        @apply text-xs leading-5;
+    }
+    .iv-auth-card .validacion-item.ok {
+        @apply text-emerald-700 dark:text-emerald-300;
+    }
+    .iv-auth-card .validacion-item.no-ok {
+        @apply text-rose-700 dark:text-rose-300;
+    }
+    .iv-auth-card .opcion-contrasena {
+        @apply my-0 text-sm text-slate-600 dark:text-iv-muted;
+    }
+    .iv-auth-card .enlace-formulario {
+        @apply mt-5 border-t border-slate-200 pt-4 text-sm text-slate-600 dark:border-iv-line dark:text-iv-muted;
+    }
+    .iv-auth-card .enlace-formulario a {
+        @apply text-violet-600 dark:text-iv-accent;
+    }
+    .iv-feedback {
+        @apply rounded-xl border p-3 text-sm leading-6;
+    }
+    .iv-feedback-ok {
+        @apply border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-300/20 dark:bg-emerald-400/10 dark:text-emerald-200;
+    }
+    .iv-feedback-error,
+    .iv-auth-card .error,
+    .admin-page .error {
+        @apply border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-300/20 dark:bg-rose-400/10 dark:text-rose-200;
+    }
+    .admin-page .error {
+        @apply mx-auto mb-4 max-w-[1100px] rounded-xl border px-4 py-3;
+    }
+    .iv-auth-card .mensaje-exito {
+        @apply bg-emerald-50 text-emerald-800 dark:bg-emerald-400/10 dark:text-emerald-200;
+    }
+    .iv-input::file-selector-button {
+        @apply mr-3 cursor-pointer rounded-lg border-0 bg-violet-100 px-3 py-2 text-sm font-semibold text-violet-700 dark:bg-iv-raised dark:text-iv-accent;
+    }
+    :is(.iv-app, .pagina-autenticacion) :is(button, a, input, select, textarea):focus-visible {
+        @apply outline-2 outline-offset-2 outline-violet-500;
+    }
+    .admin-page {
+        @apply bg-slate-50 bg-none text-slate-800 dark:bg-iv-canvas dark:text-iv-text;
+    }
+    .admin-page :is(input:not([type='checkbox']), select, textarea) {
+        @apply box-border w-full border px-3 py-2.5 text-base;
+    }
+    .admin-page :where(button):not(.iv-admin-bar *):not(.iv-map-control) {
+        @apply min-h-11 rounded-xl px-4 py-2.5 text-sm font-semibold;
+    }
+    .admin-page h1 {
+        @apply text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-iv-text;
+    }
+}
+
+@layer components {
+    .admin-page form:not(.accion-formulario) {
+        @apply rounded-2xl border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-iv-line dark:bg-iv-surface;
+    }
+    .admin-page form button:not(.accion-eliminar):not(.accion-editar):not(.iv-map-control) {
+        @apply rounded-xl bg-violet-600 text-white hover:bg-violet-700 dark:bg-iv-action dark:hover:bg-violet-700;
+    }
+}
+
+@layer components {
+    .admin-page form.iv-admin-form {
+        @apply grid gap-2;
+    }
+    .admin-page form.iv-admin-form > label {
+        @apply mt-3 mb-0 text-sm font-semibold first:mt-0;
+    }
+    .admin-page form.iv-admin-form > button {
+        @apply mt-4 justify-self-start max-sm:w-full;
+    }
+    .iv-input,
+    .iv-auth-card input:not([type='checkbox']),
+    .admin-page :is(input:not([type='checkbox']):not([type='hidden']), select, textarea) {
+        @apply min-h-12 rounded-xl border-slate-300 bg-slate-50/80 px-4 text-slate-900 shadow-xs placeholder:text-slate-600;
+        @apply transition-[border-color,box-shadow,background-color] duration-150 motion-reduce:transition-none;
+        @apply hover:border-violet-300 focus:border-violet-500 focus:outline-none focus:ring-4 focus:ring-violet-500/10;
+        @apply dark:border-iv-muted/55 dark:bg-iv-field dark:text-iv-text dark:placeholder:text-iv-muted;
+        @apply dark:hover:border-iv-accent/70 dark:focus:border-iv-accent dark:focus:ring-iv-accent/20;
+    }
+}
+
+/* Superficies y textos por función: el modo oscuro no invierte la paleta. */
+@layer components {
+    .iv-svg {
+        @apply inline-block h-[1.125em] w-[1.125em] shrink-0 align-[-0.15em];
+    }
+    [data-tema='oscuro'] .boton.secundario {
+        @apply border border-iv-accent/50 bg-transparent text-iv-accent hover:bg-violet-400/10;
+    }
+    [data-tema='oscuro'] .seccion-llamada {
+        @apply bg-gradient-to-r from-iv-raised to-iv-plum text-iv-text;
+    }
+    [data-tema='oscuro'] .seccion-llamada .boton {
+        @apply bg-iv-accent text-iv-canvas hover:bg-violet-200;
+    }
+    .iv-empty-bruno {
+        @apply col-span-full flex flex-col items-center justify-center gap-4 border-solid bg-white p-5 dark:bg-iv-surface sm:flex-row sm:text-left;
+    }
+    .iv-empty-bruno img {
+        @apply h-28 w-28 shrink-0 object-contain;
+    }
+    .iv-empty-bruno > div {
+        @apply max-w-sm;
+    }
+    .iv-empty-bruno p {
+        @apply mb-0 leading-6 text-slate-600 dark:text-iv-muted;
+    }
+    .iv-empty-bruno .iv-empty-title {
+        @apply mb-1 text-base font-semibold text-slate-900 dark:text-iv-text;
+    }
+    .iv-eventos-panel .iv-empty-bruno {
+        @apply flex-row gap-2 border-0 p-2 text-left;
+    }
+    .iv-eventos-panel .iv-empty-bruno img {
+        @apply h-16 w-16;
+    }
+    .iv-eventos-panel .iv-empty-bruno p {
+        @apply text-xs leading-5;
+    }
+    .iv-stars button {
+        @apply inline-flex items-center justify-center text-slate-600 dark:text-iv-muted;
+    }
+    .iv-stars button.seleccionada svg {
+        fill: currentColor;
+    }
+    .iv-stars button.seleccionada {
+        @apply text-amber-600 dark:text-amber-300;
+    }
+    .validacion-item[data-estado] {
+        @apply flex items-start gap-2;
+    }
+    .validacion-item[data-estado]::before {
+        content: '';
+        @apply mt-1 inline-block h-3 w-3 shrink-0 rounded-full border border-current;
+    }
+    .validacion-item[data-estado='completo']::before {
+        @apply bg-current;
+    }
+}
+
+/* El estado vacío ocupa toda la fila, en lugar del 48% reservado a cada evento. */
+@layer utilities {
+    #lista-eventos:has(> .iv-empty-bruno) {
+        @apply block;
+    }
+}
+
+/* Los motores colocan el marcador por transform, la selección solo escala su interior. */
+.iv-map-pin {
+    @apply flex size-10 items-center justify-center rounded-full border-0 bg-transparent p-0;
+}
+.iv-map-shell .iv-map-pin {
+    @apply pointer-events-auto cursor-pointer;
+}
+.iv-map-local .iv-map-pin {
+    pointer-events: none !important;
+}
+.iv-map-local .iv-brand-pin {
+    @apply cursor-grab active:cursor-grabbing;
+}
+/* MapLibre escribe estos dos valores en el elemento después de arrastrar el pin. */
+.iv-editor-panel[data-modo='recorrido'] .iv-brand-pin {
+    pointer-events: none !important;
+    opacity: 0.55 !important;
+}
+.iv-map-pin > span {
+    @apply flex size-9 items-center justify-center rounded-full border-[2.5px] border-white font-bold text-white shadow-lg;
+    background: var(--pin, #6736c8);
+}
+.iv-map-pin .iv-map-count {
+    @apply size-10 text-base ring-4 ring-violet-500/25;
+}
+.iv-map-pin[aria-pressed='true'] {
+    z-index: 2;
+}
+.iv-map-pin[aria-pressed='true'] .iv-map-dot {
+    @apply scale-110 ring-4 ring-violet-500;
+}
+.iv-map-pin b {
+    @apply absolute -right-1 -top-1 rounded-full bg-violet-600 px-1.5 text-xs text-white;
+}
+.iv-map-myself {
+    @apply pointer-events-none block size-5 rounded-full border-[3px] border-white bg-sky-500 ring-8 ring-sky-500/25;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .iv-map-pin[aria-pressed='true'] .iv-map-dot {
+        animation: iv-seleccion 0.4s ease-out;
+    }
+    @keyframes iv-seleccion {
+        50% {
+            transform: translateY(-6px);
+        }
+    }
+}
+
+.iv-outside-country {
+    fill: #b9dff5;
+}
+[data-tema='oscuro'] .iv-outside-country {
+    fill: #102a40;
+}

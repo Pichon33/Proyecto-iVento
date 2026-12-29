@@ -1,6 +1,7 @@
 <?php
 // Integración HTTP + SMTP local. Nunca envía mensajes a Gmail ni usa cuentas reales.
 // C:\xampp\php\php.exe tests/seguridad.php
+// Para probar el editor y la carga de fotos, ejecutar con --perfil.
 if (PHP_SAPI!=='cli') { http_response_code(404); exit; }
 if (($argv[1]??'')==='--smtp') {
     $servidor=stream_socket_server('tcp://127.0.0.1:'.(int)$argv[2],$errno,$error);
@@ -39,12 +40,16 @@ function puertoSeg(): int {
     $s=stream_socket_server('tcp://127.0.0.1:0',$n,$e);$nombre=stream_socket_get_name($s,false);fclose($s);
     return (int)substr(strrchr($nombre,':'),1);
 }
-function webSeg(string $ruta,string $jar,?array $datos=null): array {
+function webSeg(string $ruta,string $jar,?array $datos=null,bool $multipart=false,?string $csrfJson=null): array {
     global $base,$ip;
     $c=curl_init($base.'/index.php?ruta='.$ruta);
     curl_setopt_array($c,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>20,CURLOPT_COOKIEFILE=>$jar,
         CURLOPT_COOKIEJAR=>$jar,CURLOPT_INTERFACE=>$ip,CURLOPT_HEADER=>true,CURLOPT_PROXY=>'']);
-    if ($datos!==null) { curl_setopt_array($c,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>http_build_query($datos)]); }
+    if ($multipart) { curl_setopt($c,CURLOPT_HTTPHEADER,['Accept: application/json']); }
+    if ($csrfJson!==null) {
+        curl_setopt_array($c,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>json_encode($datos),
+            CURLOPT_HTTPHEADER=>['Content-Type: application/json','X-CSRF-Token: '.$csrfJson]]);
+    } elseif ($datos!==null) { curl_setopt_array($c,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>$multipart?$datos:http_build_query($datos)]); }
     $raw=curl_exec($c); $status=curl_getinfo($c,CURLINFO_HTTP_CODE);$hs=curl_getinfo($c,CURLINFO_HEADER_SIZE);
     if ($raw===false) { throw new RuntimeException(curl_error($c)); }
     curl_setopt($c,CURLOPT_COOKIELIST,'FLUSH');curl_close($c);
@@ -108,13 +113,172 @@ try {
     qSeg('INSERT INTO Usuario(username,email,password,rol) VALUES(?,?,?,?)',[$prefijo,$email,password_hash($password,PASSWORD_DEFAULT),'Usuario']);
     $id=(int)$pdo->lastInsertId();$usuarios[]=$id;
     $a=$tmp.'/a.cookie';$b=$tmp.'/b.cookie';$otro=$tmp.'/otro.cookie';
-    if (($argv[1]??'')==='--visual') {
+    if (($argv[1]??'')==='--publicaciones') {
+        require __DIR__.'/publicaciones.php';
+    } elseif (($argv[1]??'')==='--moderacion') {
+        require __DIR__.'/moderacion.php';
+    } elseif (($argv[1]??'')==='--visual') {
         $visual=sys_get_temp_dir().'/ivento-seguridad-visual.json';
         file_put_contents($visual,json_encode(['base'=>$base,'email'=>$email,'password'=>$password,'tmp'=>$tmp,'id'=>$id]));
         echo "Revisión visual local disponible durante 10 minutos. Datos temporales en $visual\n";
         $limite=time()+600;
         while (!is_file($tmp.'/terminar') && time()<$limite) { usleep(250000); }
         unlink($visual);
+    } elseif (($argv[1]??'')==='--acceso') {
+        $destino=static fn($r,$ruta)=>in_array($r['status'],[302,303],true) && str_contains($r['headers'],"Location: index.php?ruta=".$ruta."\r\n");
+        comprobarSeg($destino(webSeg('bienvenida',$a),'home'),'Bienvenida reservada para altas nuevas');
+        $r=postSeg('login&evento=42',$a,compact('email','password'));
+        comprobarSeg($destino($r,'evento&id=42') && uidSeg($a)===$id,'Ingreso desde el detalle vuelve al evento');
+        $r=postSeg('login&evento=https://example.invalid',$otro,compact('email','password'));
+        comprobarSeg($destino($r,'home'),'Ignora destinos ajenos a eventos');
+        foreach (['guardar','omitir'] as $modo) {
+            $jar=$tmp.'/'.$modo.'.cookie';
+            $nombre=$prefijo.'-'.$modo;
+            $correo=$nombre.'@example.invalid';
+            $datos=['username'=>$nombre,'email'=>$correo,'password'=>$password,'confirm_password'=>$password];
+            $ruta='registro'.($modo==='guardar'?'&evento=43':'');
+            try {
+                $r=postSeg($ruta,$jar,['confirm_password'=>'distinta']+$datos);
+                comprobarSeg(str_contains($r['html'],'no coinciden') && str_contains($r['html'],$correo) && !str_contains($r['html'],$password),'Conserva los datos públicos y descarta claves al fallar');
+                $r=postSeg($ruta,$jar,$datos);
+                $nuevo=(int)qSeg('SELECT id_usuario FROM Usuario WHERE email=?',[$correo])->fetchColumn();
+                comprobarSeg($nuevo && $destino($r,'bienvenida') && uidSeg($jar)===$nuevo,'Alta con sesión nueva');
+                comprobarSeg(webSeg('bienvenida',$jar,['accion'=>'omitir'])['status']===403,'La bienvenida valida CSRF');
+                $r=postSeg('bienvenida',$jar,['accion'=>'ciudad','ciudad'=>'Salto']);
+                comprobarSeg(str_contains($r['html'],'Elegí una ciudad del departamento'),'Rechaza ciudad fuera de Colonia');
+                $paso='bienvenida&paso=intereses';
+                $r=postSeg('bienvenida',$jar,['accion'=>'ciudad','ciudad'=>'Carmelo']);
+                comprobarSeg($destino($r,$paso),'Permite una ciudad de Colonia');
+                $ciudad=static fn()=>qSeg('SELECT ubicacion FROM PerfilUsuario WHERE id_usuario=?',[$nuevo])->fetchColumn();
+                if ($modo==='omitir') {
+                    comprobarSeg($destino(postSeg($paso,$jar,['accion'=>'omitir']),'home') && !$ciudad(),'Omitir descarta el borrador');
+                } else {
+                    $r=postSeg($paso,$jar,['accion'=>'guardar','gustos'=>['inexistente-'.$prefijo]]);
+                    comprobarSeg(str_contains($r['html'],'Revisá los intereses') && !$ciudad(),'Intereses inválidos no guardan la ciudad');
+                    $gusto=trim(str_replace(',',' ',(string)qSeg('SELECT nombre FROM Categoria LIMIT 1')->fetchColumn()));
+                    $r=postSeg($paso,$jar,['accion'=>'guardar','gustos'=>$gusto?[$gusto]:[]]);
+                    comprobarSeg($destino($r,'bienvenida') && $ciudad()==='Carmelo' &&
+                        (string)qSeg('SELECT intereses FROM PerfilExtra WHERE id_usuario=?',[$nuevo])->fetchColumn()===$gusto,'Guarda las preferencias en el perfil');
+                    comprobarSeg($destino(postSeg('bienvenida',$jar,['accion'=>'terminar']),'evento&id=43'),'El registro vuelve al evento');
+                }
+                comprobarSeg($destino(webSeg('bienvenida',$jar),'home'),'No repite la bienvenida finalizada');
+            } finally {
+                qSeg('DELETE FROM Usuario WHERE email=? AND username=?',[$correo,$nombre]);
+            }
+        }
+        echo "$cuentaPruebas comprobaciones de acceso correctas.\n";
+    } elseif (($argv[1]??'')==='--perfil') {
+        $ruta='perfil/editar';
+        comprobarSeg(loginSeg($a,$email,$password)['status']===302,'Acceso a cuenta de prueba');
+        $pagina=webSeg($ruta,$a);
+        comprobarSeg($pagina['status']===200 && substr_count($pagina['html'],'<details class="iv-sec-card"')===6 && !str_contains($pagina['html'],'Warning'),'Seis tarjetas de edición');
+        $datos=['nombre'=>$prefijo,'correo'=>$email,'telefono'=>'099123456','ciudad'=>'Carmelo'];
+        comprobarSeg(webSeg($ruta,$a,$datos)['status']===403,'Rechaza cambios sin CSRF');
+        qSeg("INSERT INTO PerfilExtra(id_usuario,comentarios,intereses) VALUES(?,0,'Interés anterior')",[$id]);
+        $cambios=['bio'=>"Hola\r\nColonia",'editar_intereses'=>'1','gustos'=>['Interés anterior'],'visibilidad'=>['ciudad'=>'1','puntos'=>'0']];
+        $r=postSeg($ruta,$a,$datos+$cambios);
+        comprobarSeg(str_contains($r['html'],'guardaron correctamente'),'Guardado conjunto');
+        comprobarSeg(str_contains($r['html'],'name="gustos[]" value="Interés anterior" checked'),'La navegación no sobrescribe los intereses del formulario');
+        $leer=fn()=>qSeg("SELECT p.ubicacion,p.telefono,p.avatar,e.comentarios,e.intereses,e.bio,v.ciudad,v.puntos,v.fotos FROM PerfilUsuario p JOIN PerfilExtra e USING(id_usuario) JOIN PrivacidadPerfil v USING(id_usuario) WHERE id_usuario=?",[$id])->fetch(PDO::FETCH_ASSOC);
+        $perfil=$leer();
+        comprobarSeg($perfil['ubicacion']==='Carmelo' && $perfil['telefono']==='099123456' && $perfil['bio']==="Hola\nColonia",'Ciudad, teléfono y presentación');
+        comprobarSeg(!$perfil['comentarios'] && $perfil['intereses']==='Interés anterior','Conserva avisos y gustos anteriores');
+        comprobarSeg($perfil['ciudad'] && !$perfil['puntos'] && $perfil['fotos'],'Solo actualiza permisos indicados');
+        foreach ([['bio'=>str_repeat('a',301)],['gustos'=>['No disponible']],['visibilidad'=>['ciudad'=>'no']],['ciudad'=>'Salto']] as $invalido) {
+            $r=postSeg($ruta,$a,$invalido+['telefono'=>'111']+$datos+$cambios);
+            comprobarSeg($leer()===$perfil && preg_match('/id="error-perfil"[^>]*>[^<]+<\/div>/',$r['html'])===1,'Rechaza '.array_key_first($invalido).' sin guardado parcial');
+        }
+        qSeg("UPDATE PerfilUsuario SET avatar='public/img/demo/musica.jpg',ubicacion='Anterior' WHERE id_usuario=?",[$id]);
+        postSeg($ruta,$a,['ciudad'=>'conservar','editar_intereses'=>1,'quitar_avatar'=>'1']+$datos);
+        $final=$leer();
+        comprobarSeg($final['avatar']===null && $final['intereses']==='' && $final['ubicacion']==='Anterior' && $final['bio']===$perfil['bio'],'Quita foto e intereses y respeta localidad anterior');
+        $fotoPrueba=$raiz.'/public/img/bruno.webp';
+        $campos=['csrf'=>csrfSeg($ruta,$a),'avatar'=>new CURLFile($fotoPrueba,'image/webp','perfil.webp'),
+            'visibilidad[intereses]'=>'0','bio'=>'Perfil actualizado']+$datos;
+        $respuesta=webSeg($ruta,$a,$campos,true);
+        $subida=$leer();
+        try {
+            comprobarSeg((json_decode($respuesta['html'],true)['ok']??false) && !$subida['puntos'] && $subida['bio']==='Perfil actualizado','Respuesta JSON del guardado con archivo y permisos');
+            comprobarSeg(!empty($subida['avatar']) && is_file($raiz.'/'.$subida['avatar']) && filesize($raiz.'/'.$subida['avatar'])===filesize($fotoPrueba),'Archivo WebP guardado');
+            comprobarSeg(str_contains(webSeg($ruta,$a)['html'],'guardaron correctamente') && !str_contains(webSeg($ruta,$a)['html'],'guardaron correctamente'),'Confirmación visible una vez al regresar');
+            $campos['avatar']=new CURLFile($tmp.'/invalido.webp','image/webp','invalido.webp');
+            file_put_contents($tmp.'/invalido.webp','Prueba de formato inválido');
+            $campos['bio']='No guardar';
+            $respuesta=webSeg($ruta,$a,$campos,true);
+            comprobarSeg((json_decode($respuesta['html'],true)['ok']??true)===false && $leer()===$subida,'Rechaza archivos inválidos y mantiene el perfil');
+        } finally {
+            if (preg_match('~^public/img/perfiles/perfil_'.$id.'_[a-f0-9]{24}\.webp$~D',$subida['avatar']??'')) {
+                unlink($raiz.'/'.$subida['avatar']);
+            }
+        }
+        echo "$cuentaPruebas comprobaciones de perfil correctas.\n";
+    } elseif (($argv[1]??'')==='--sesiones') {
+        comprobarSeg(loginSeg($a,$email,$password)['status']===302 && loginSeg($b,$email,$password)['status']===302,'Dos dispositivos independientes');
+        $lista=qSeg('SELECT id FROM SesionCuenta WHERE id_usuario=? ORDER BY id',[$id])->fetchAll(PDO::FETCH_COLUMN);
+        comprobarSeg(count($lista)===2,'Dos registros de sesión');
+        $r=webSeg('seguridad',$a);
+        comprobarSeg(str_contains($r['html'],'2 activas') && str_contains($r['html'],'Este dispositivo'),'Lista visible y sesión actual');
+        comprobarSeg(webSeg('seguridad',$a,['accion'=>'cerrar','destino'=>$lista[1]])['status']===403 && uidSeg($b)===$id,'No se cierra una sesión sin CSRF');
+        postSeg('seguridad',$a,['accion'=>'cerrar','destino'=>$lista[0]]);
+        comprobarSeg(uidSeg($a)===$id,'El cierre individual no cierra la sesión actual');
+        postSeg('seguridad',$a,['accion'=>'cerrar','destino'=>$lista[1]]);
+        comprobarSeg(uidSeg($b)===0 && uidSeg($a)===$id,'Cierre individual efectivo al consultar la API');
+        loginSeg($b,$email,$password);
+        $clave='Nueva8-'.bin2hex(random_bytes(7));
+        $datos=['accion'=>'clave','actual'=>$password,'nueva'=>$clave,'repetir'=>$clave];
+        $error=postSeg('seguridad',$a,['actual'=>'Incorrecta']+$datos);
+        comprobarSeg(str_contains($error['html'],'contraseña actual no es correcta'),'Verificación de contraseña actual');
+        $error=postSeg('seguridad',$a,['repetir'=>'otra']+$datos);
+        comprobarSeg(str_contains($error['html'],'no coinciden'),'Verifica ambas contraseñas');
+        comprobarSeg(postSeg('seguridad',$a,['mantener'=>'1']+$datos)['status']===303,'Cambio de contraseña');
+        comprobarSeg(uidSeg($a)===$id && uidSeg($b)===$id,'Conservar otras sesiones por elección');
+        comprobarSeg(loginSeg($otro,$email,$password)['status']!==302 && uidSeg($otro)===0,'Se retiró la contraseña anterior');
+        comprobarSeg(loginSeg($otro,$email,$clave)['status']===302,'La nueva contraseña permite el ingreso');
+        postSeg('seguridad',$a,['accion'=>'cerrar_todas']);
+        comprobarSeg(uidSeg($a)===$id && uidSeg($b)===0 && uidSeg($otro)===0,'Cerrar las demás sesiones conserva solo la actual');
+        loginSeg($b,$email,$clave);
+        $nueva='Otro9-'.bin2hex(random_bytes(6));
+        postSeg('seguridad',$a,['accion'=>'clave','actual'=>$clave,'nueva'=>$nueva,'repetir'=>$nueva]);
+        comprobarSeg(uidSeg($a)===$id && uidSeg($b)===0,'Por defecto, cambiar la contraseña retira otras sesiones');
+        $tipos=qSeg('SELECT tipo FROM ActividadCuenta WHERE id_usuario=?',[$id])->fetchAll(PDO::FETCH_COLUMN);
+        comprobarSeg(!array_diff(['login','clave','fallo','cerrar','cerrar_todas'],$tipos),'Historial de operaciones');
+        comprobarSeg((int)qSeg("SELECT COUNT(*) FROM Notificacion WHERE id_usuario=? AND tipo='seguridad'",[$id])->fetchColumn()>=3,'Avisos internos de seguridad');
+        comprobarSeg((int)qSeg('SELECT COUNT(*) FROM CorreoPendiente WHERE id_usuario=?',[$id])->fetchColumn()===0,'No genera correos de actividad');
+        qSeg("INSERT INTO Usuario(username,email,password,rol) VALUES(?,?,?,'Usuario')",[$prefijo,$prefijo.'-2@example.invalid',password_hash($nueva,PASSWORD_DEFAULT)]);
+        $ajeno=(int)$pdo->lastInsertId(); $usuarios[]=$ajeno;
+        $correoAjeno=$prefijo.'-2@example.invalid';
+        $claves[hash('sha256','login:correo:'.$correoAjeno)]=true;
+        loginSeg($b,$correoAjeno,$nueva);
+        $sesionAjena=qSeg('SELECT id FROM SesionCuenta WHERE id_usuario=?',[$ajeno])->fetchColumn();
+        postSeg('seguridad',$a,['accion'=>'cerrar','destino'=>$sesionAjena]);
+        comprobarSeg(uidSeg($b)===$ajeno,'Un usuario no puede cerrar una sesión de otra cuenta');
+        $avisos=json_decode(webSeg('api&accion=notificaciones&vista=seguridad',$a)['html'],true);
+        comprobarSeg(count($avisos['notificaciones']??[])>=3 && $avisos['notificaciones'][0]['clase']==='seguridad','La bandeja muestra los avisos de seguridad de la cuenta');
+        qSeg('UPDATE SesionCuenta SET ultima=0 WHERE id_usuario=?',[$ajeno]);
+        comprobarSeg(uidSeg($b)===0,'Una sesión caducada no se registra otra vez');
+        qSeg("INSERT INTO RelacionUsuario(origen,destino,tipo) VALUES(?,?,'bloquear')",[$id,$ajeno]);
+        postSeg('seguridad',$a,['accion'=>'desbloquear','destino'=>$ajeno]);
+        comprobarSeg((int)qSeg("SELECT COUNT(*) FROM RelacionUsuario WHERE origen=? AND destino=? AND tipo='bloquear'",[$id,$ajeno])->fetchColumn()===0,'Desbloqueo desde Seguridad');
+        $csrf=csrfSeg('seguridad',$a);
+        webSeg('salir',$a,['csrf'=>$csrf]);
+        comprobarSeg(uidSeg($a)===0 && !qSeg('SELECT id FROM SesionCuenta WHERE id_usuario=?',[$id])->fetchColumn(),'Cerrar sesión retira el registro');
+        echo "$cuentaPruebas comprobaciones de sesiones correctas.\n";
+    } elseif (($argv[1]??'')==='--reenvio') {
+        // Prueba opcional con la espera real, sin cambiar el reloj ni las sesiones de PHP.
+        postSeg('recuperar',$a,['email'=>$email]);
+        webSeg('recuperar',$a);
+        $primero=enlaceSeg();
+        sleep(61);
+        $pagina=webSeg('recuperar',$a)['html'];
+        comprobarSeg(str_contains($pagina,'data-espera="0"'),'La espera termina incluso si se recarga la página');
+        $r=postSeg('recuperar',$a,['accion'=>'reenviar']);
+        $estado=webSeg('recuperar',$a)['html'];
+        $segundo=enlaceSeg();
+        comprobarSeg($r['status']===303 && str_contains($estado,'Revisá tu correo') && $primero!==$segundo && count(file($captura))===2,'Reenvío permitido después de 60 segundos');
+        webSeg('recuperar&token='.$primero,$a);
+        comprobarSeg(str_contains(webSeg('recuperar',$a)['html'],'Este enlace ya no funciona'),'El reenvío invalida el enlace anterior');
+        webSeg('recuperar&token='.$segundo,$a);
+        comprobarSeg(str_contains(webSeg('recuperar',$a)['html'],'Elegí una nueva contraseña'),'El último enlace habilita la nueva contraseña');
     } elseif (($argv[1]??'')==='--recuperacion') {
         $sinCuenta='ausente-'.$email;
         foreach (['espera','correo'] as $tipo) { $claves[hash('sha256','restablecer:'.$tipo.':'.$sinCuenta)]=true; }
@@ -122,9 +286,17 @@ try {
         comprobarSeg(webSeg('recuperar',$a,['email'=>$email])['status']===403,'Solicitud de recuperación exige CSRF');
         comprobarSeg(str_contains(postSeg('recuperar',$a,['email'=>'incorrecto'])['html'],'correo válido'),'Solicitud valida el correo');
         loginSeg($b,$email,$password); loginSeg($otro,$email,$password);
-        $r=postSeg('recuperar',$a,['email'=>$email]);
+        $r=postSeg('recuperar&evento=42',$a,['email'=>$email]);
         comprobarSeg($r['status']===303,'Solicitud válida responde con redirección');
         $existente=webSeg('recuperar',$a)['html']; $token=enlaceSeg(); $hash=hash('sha256',$token);
+        comprobarSeg(str_contains($existente,'Revisá tu correo') && str_contains($existente,'q***@example.invalid') && !str_contains($existente,$email),'La espera solo muestra el correo enmascarado');
+        comprobarSeg(preg_match('/data-espera="([1-9]|[1-5][0-9]|60)"/',$existente)===1 && str_contains($existente,'Reenviar enlace'),'La pantalla incluye la espera antes del reenvío');
+        $cantidad=count(file($captura));
+        postSeg('recuperar',$a,['accion'=>'reenviar']);
+        comprobarSeg(count(file($captura))===$cantidad,'Reenvío inmediato bloqueado en servidor');
+        postSeg('recuperar',$a,['accion'=>'corregir']);
+        $edicion=webSeg('recuperar',$a)['html'];
+        comprobarSeg(str_contains($edicion,'value="'.$email.'"') && str_contains($edicion,'ruta=login&amp;evento=42'),'Corregir recupera el correo ingresado y conserva el evento');
         comprobarSeg((bool)qSeg('SELECT id FROM DesafioAcceso WHERE id=? AND usado=0',[$hash])->fetchColumn(),'Enlace entregado se activa y solo guarda su hash');
         comprobarSeg(!(bool)qSeg('SELECT id FROM DesafioAcceso WHERE id=?',[$token])->fetchColumn(),'Token original no queda en la base');
         postSeg('recuperar',$a,['email'=>$sinCuenta]); $ausente=webSeg('recuperar',$a)['html'];
@@ -137,12 +309,15 @@ try {
         comprobarSeg($r['status']===303 && !str_contains($r['headers'],$token),'Enlace se retira de la URL antes del formulario');
         $r=webSeg('recuperar',$a);
         comprobarSeg(str_contains($r['html'],'Elegí una nueva contraseña') && str_contains($r['headers'],'no-referrer'),'Enlace abre formulario sin filtrar el token por Referer');
+        comprobarSeg(str_contains($r['html'],'id="tiempo-enlace"') && str_contains($r['html'],'id="reglas-clave"') && !str_contains($r['html'],$token),'El formulario muestra vigencia y requisitos sin exponer el enlace');
         comprobarSeg(webSeg('recuperar',$a,['accion'=>'guardar','password'=>'Nueva123','confirm_password'=>'Nueva123'])['status']===403,'Cambio de contraseña exige CSRF');
         comprobarSeg(str_contains(postSeg('recuperar',$a,['accion'=>'guardar','password'=>'Nueva123','confirm_password'=>'Otra123'])['html'],'no coinciden'),'Confirmación diferente no consume el enlace');
         comprobarSeg(str_contains(postSeg('recuperar',$a,['accion'=>'guardar','password'=>'x','confirm_password'=>'x'])['html'],'al menos 6'),'Contraseña débil rechazada en servidor');
         $nueva='Nueva-'.bin2hex(random_bytes(8));
         comprobarSeg(postSeg('recuperar',$a,['accion'=>'guardar','password'=>$nueva,'confirm_password'=>$nueva])['status']===303,'Enlace válido cambia contraseña');
-        webSeg('login',$a); // Esperar a que termine la notificación en el servidor de prueba.
+        $fin=webSeg('recuperar&paso=listo',$a)['html'];
+        comprobarSeg(str_contains($fin,'¡Contraseña actualizada!') && str_contains($fin,'ruta=login&amp;evento=42'),'Confirmación final y regreso al ingreso con el evento');
+        comprobarSeg(!str_contains(webSeg('recuperar&paso=listo',$a)['html'],'¡Contraseña actualizada!'),'La URL sola no permite simular un cambio exitoso');
         comprobarSeg(password_verify($nueva,qSeg('SELECT password FROM Usuario WHERE id_usuario=?',[$id])->fetchColumn()),'Nueva contraseña se guarda con hash');
         comprobarSeg(uidSeg($a)===0 && uidSeg($b)===0 && uidSeg($otro)===0,'Cambio revoca sesiones y no inicia sesión automáticamente');
         webSeg('recuperar&token='.$token,$a);
@@ -155,7 +330,8 @@ try {
         expirarLimitesSeg($id,$email); postSeg('recuperar',$a,['email'=>$email]); webSeg('recuperar',$a); $viejo=enlaceSeg();
         qSeg("UPDATE DesafioAcceso SET vence=? WHERE id_usuario=? AND proposito='restablecer'",[time()-1,$id]);
         webSeg('recuperar&token='.$viejo,$a);
-        comprobarSeg(!str_contains(webSeg('recuperar',$a)['html'],'Elegí una nueva contraseña'),'Enlace vencido no habilita el formulario');
+        $vencido=webSeg('recuperar',$a)['html'];
+        comprobarSeg(!str_contains($vencido,'Elegí una nueva contraseña') && str_contains($vencido,'Solicitar otro enlace'),'Enlace vencido ofrece otra solicitud sin permitir el cambio');
         expirarLimitesSeg($id,$email); postSeg('recuperar',$a,['email'=>$email]); webSeg('recuperar',$a); $viejo=enlaceSeg();
         expirarLimitesSeg($id,$email); postSeg('recuperar',$a,['email'=>$email]); webSeg('recuperar',$a); $nuevo=enlaceSeg();
         webSeg('recuperar&token='.$viejo,$a);
@@ -220,7 +396,8 @@ try {
     comprobarSeg(str_contains($r['html'],'Primero desactivá'),'Correo protegido mientras dos pasos está activo');
     comprobarSeg(qSeg('SELECT email FROM Usuario WHERE id_usuario=?',[$id])->fetchColumn()===$email,'Cambio rechazado conserva dirección original');
     expirarLimitesSeg($id,$email);
-    $r=loginSeg($b,$email,$password);$codigo=codigoSeg();
+    $r=postSeg('login&evento=42',$b,compact('email','password'));$codigo=codigoSeg();
+    comprobarSeg(str_contains($r['html'],'q***@example.invalid') && str_contains($r['html'],'data-restante='),'Correo oculto y reloj en el segundo paso');
     comprobarSeg($r['status']===200 && str_contains($r['html'],'Confirmá que sos vos'),'Ingreso solicita segundo paso');
     $cantidadCorreos=count(file($captura,FILE_IGNORE_NEW_LINES|FILE_SKIP_EMPTY_LINES));
     $duplicado=loginSeg($b,$email,$password);
@@ -231,7 +408,9 @@ try {
     comprobarSeg(str_contains($r['headers'],'HttpOnly') && str_contains($r['headers'],'SameSite=Lax'),'Cookie protegida al cambiar sesión');
     $r=postSeg('login',$b,['accion'=>'confirmar','codigo'=>'000000']);
     comprobarSeg(uidSeg($b)===0 && str_contains($r['html'],'no es válido'),'Código incorrecto no autentica');
-    comprobarSeg(postSeg('login',$b,['accion'=>'confirmar','codigo'=>$codigo])['status']===302 && uidSeg($b)===$id,'Código correcto completa ingreso');
+    $r=postSeg('login',$b,['accion'=>'confirmar','codigo'=>$codigo]);
+    comprobarSeg(str_contains($r['headers'],'Location: index.php?ruta=evento&id=42'),'Conserva el evento al confirmar el código');
+    comprobarSeg($r['status']===302 && uidSeg($b)===$id,'Código correcto completa ingreso');
     comprobarSeg(str_contains(postSeg('login',$b,['accion'=>'confirmar','codigo'=>$codigo])['html'],'Primero ingresá'),'Código consumido no permite repetir el paso');
     // Nueva sesión: vencimiento, cinco intentos, reenvío y protección entre sesiones.
     $c=$tmp.'/c.cookie';expirarLimitesSeg($id,$email);loginSeg($c,$email,$password);$viejo=codigoSeg();

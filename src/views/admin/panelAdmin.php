@@ -2,63 +2,48 @@
 session_start();
 require_once dirname(__DIR__, 3) . '/includes/config.php';
 exigirAdministracion();
-?>
 
+$publicaciones = $pdo->query("SELECT COUNT(*) AS total,
+    COUNT(CASE WHEN estado = 'Pendiente' THEN 1 END) AS pendientes,
+    COUNT(CASE WHEN estado = 'Aprobado' THEN 1 END) AS aprobadas
+    FROM Evento")->fetch(PDO::FETCH_ASSOC);
+$comunidad = $pdo->query("SELECT
+    (SELECT COUNT(*) FROM Usuario) AS usuarios,
+    (SELECT COUNT(*) FROM Usuario WHERE rol = 'Organizador') AS organizadores,
+    (SELECT COUNT(*) FROM Reporte WHERE estado IN ('abierto','revisando')) AS reportes")->fetch(PDO::FETCH_ASSOC);
+$resumenes = [
+    ['Eventos', 'calendario', [
+        ['Pendientes de aprobación', $publicaciones['pendientes'], 'admin/eventos&amp;estado=Pendiente'],
+        ['Publicaciones aprobadas', $publicaciones['aprobadas'], 'admin/eventos&amp;estado=Aprobado'],
+        ['Todas las publicaciones', $publicaciones['total'], 'admin/eventos'],
+    ]],
+    ['Comunidad', 'comunidad', [
+        ['Usuarios registrados', $comunidad['usuarios'], 'admin/usuarios'],
+        ['Organizadores', $comunidad['organizadores'], 'admin/usuarios&amp;rol=Organizador'],
+        ['Reportes sin resolver', $comunidad['reportes'], 'moderacion&amp;pendientes=1'],
+    ]],
+];
+$subtituloPanel = 'Panel de administración';
+$accionPanel = ['admin/eventos/crear', 'mas', 'Crear evento'];
+$accesos = [
+    ['admin/categorias', 'ajustes', 'Categorías', 'Organizá los tipos de eventos y publicaciones.'],
+    ['admin/ubicaciones', 'pin', 'Ubicaciones', 'Gestioná los lugares y sus direcciones en el mapa.'],
+    ['admin/cortes', 'mapa', 'Cortes de calle', CORTES_PUBLICOS ? 'Revisá las solicitudes de cortes de calle.' : 'Consultá y resolvé las solicitudes existentes.'],
+];
+?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta name="robots" content="noindex, nofollow">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel de administración</title>
+    <?= pestanaHtml('Admin') ?>
     <link rel="stylesheet" href="public/css/admin.css">
     <link rel="stylesheet" href="public/css/tailwind.css?v=<?= filemtime(dirname(__DIR__,3).'/public/css/tailwind.css') ?>">
     <script src="public/js/tema.js?v=<?= filemtime(dirname(__DIR__,3).'/public/js/tema.js') ?>"></script>
 </head>
-<body class="pagina-admin">
-<div class="estructura-admin max-lg:grid-cols-1">
-    <aside class="barra-lateral">
-        <h2 class="marca-admin">iVento</h2>
-        <p class="rol-admin">Panel de administrador</p>
-        <nav class="navegacion-admin">
-            <a href="index.php?ruta=home">Inicio</a>
-            <a href="index.php?ruta=menu">Menú público</a>
-            <a href="index.php?ruta=admin/usuarios">Usuarios</a>
-            <a href="index.php?ruta=admin/eventos">Eventos</a>
-            <a href="index.php?ruta=admin/categorias">Categorías</a>
-            <a href="index.php?ruta=admin/ubicaciones">Ubicaciones</a>
-            <a href="index.php?ruta=admin/cortes">Cortes de calle</a>
-            <a href="index.php?ruta=moderacion">Reportes de la comunidad</a>
-        </nav>
-    </aside>
-    <main class="contenido-admin min-w-0 max-md:py-7 max-md:px-4">
-        <header class="encabezado-admin">
-            <h1>Panel de gestión</h1>
-            <p>Administrá usuarios, eventos, categorías y ubicaciones desde un solo lugar.</p>
-        </header>
-        <section class="fila-tarjetas">
-            <a class="tarjeta-admin" href="index.php?ruta=admin/usuarios">
-                <h3>Usuarios</h3>
-                <p>Revisá permisos y mantené el control de quienes usan la plataforma.</p>
-            </a>
-            <a class="tarjeta-admin" href="index.php?ruta=admin/eventos">
-                <h3>Eventos</h3>
-                <p>Controlá las publicaciones y su estado.</p>
-            </a>
-            <a class="tarjeta-admin" href="index.php?ruta=admin/categorias">
-                <h3>Categorías</h3>
-                <p>Organizá los tipos de eventos disponibles.</p>
-            </a>
-            <a class="tarjeta-admin" href="index.php?ruta=admin/ubicaciones">
-                <h3>Ubicaciones</h3>
-                <p>Actualizá los espacios donde se realizan los eventos.</p>
-            </a>
-            <a class="tarjeta-admin" href="index.php?ruta=admin/cortes">
-                <h3>Cortes de calle</h3>
-                <p>Revisá y aprobá las solicitudes vinculadas a eventos.</p>
-            </a>
-        </section>
-    </main>
-</div>
+<body class="admin-page">
+    <?php require __DIR__.'/navegacion.php'; ?>
+    <?php require dirname(__DIR__, 3).'/includes/resumenPanel.php'; ?>
 </body>
 </html>

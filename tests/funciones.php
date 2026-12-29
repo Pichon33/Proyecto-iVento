@@ -5,7 +5,7 @@
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require __DIR__.'/../database/db.php';
 date_default_timezone_set('America/Montevideo');
-$base='http://localhost/PHP/Proyecto-SEO/index.php';
+$base='http://localhost/PHP/iVento/index.php';
 $archivo=sys_get_temp_dir().'/ivento-prueba-funciones.json';
 $pasos=0;
 function verificar(bool $condicion,string $mensaje): void {
@@ -94,9 +94,31 @@ try {
         verificar($code===302,'Inicio de sesión de cuenta de prueba '.$i);
         $inicio=peticion('inicio',0,null,$i);$fixture['cuentas'][$i]['csrf']=$inicio['data']['csrf']??'';
         verificar(($inicio['data']['usuario']['id']??0)===$uid,'Sesión reconocida por la API '.$i);
+        if ($i===1) {
+            $juanLacaze=[-34.435,-57.43541];
+            verificar($inicio['data']['centroMapa']===$juanLacaze,'Mapa de una cuenta sin ciudad centrado en Juan Lacaze');
+            verificar($inicio['data']['ciudadPerfil']===null,'La ciudad predeterminada del mapa no se asigna al perfil');
+            $datosPerfil=['csrf'=>$fixture['cuentas'][$i]['csrf'],'nombre'=>$nombreRegistro,'correo'=>$email];
+            paginaWeb('perfil/editar',$datosPerfil+['ciudad'=>'Ombúes de Lavalle'],$jar);
+            $conCiudad=peticion('inicio',0,null,$i)['data'];
+            verificar($conCiudad['centroMapa']===[-33.94058,-57.80836] && $conCiudad['ciudadPerfil']==='Ombúes de Lavalle','El mapa y las tarjetas reciben la ciudad guardada sin reiniciar sesión');
+            $visitante=peticion('inicio')['data'];
+            verificar($visitante['centroMapa']===$juanLacaze && $visitante['ciudadPerfil']===null,'Visitante con mapa en Juan Lacaze y sin ciudad prioritaria');
+            paginaWeb('perfil/editar',$datosPerfil+['ciudad'=>''],$jar);
+            $sinCiudad=peticion('inicio',0,null,$i)['data'];
+            verificar($sinCiudad['centroMapa']===$juanLacaze && $sinCiudad['ciudadPerfil']===null,'Quitar la ciudad restaura el centro y el orden iniciales');
+        }
     }
     verificar(paginaWeb('no-existe')['status']===404,'Ruta inexistente devuelve 404');
     verificar(paginaWeb('admin/usuarios')['status']===403,'Administración rechaza visitantes con 403');
+    verificar(paginaWeb('menu')['status']===302,'Mi espacio redirige al visitante');
+    foreach ($fixture['cuentas'] as $i=>$cuenta) {
+        $espacio=paginaWeb('menu',null,$cuenta['jar']);
+        verificar($espacio['status']===200 && str_contains($espacio['raw'],'Mis planes') && str_contains($espacio['raw'],'Mi comunidad'),'Mi espacio muestra los dos resúmenes de la cuenta '.$i);
+        verificar(!str_contains($espacio['raw'],'href="index.php?ruta=menu"'),'Mi espacio no se enlaza a sí mismo');
+        verificar(str_contains($espacio['raw'],'ruta=crear-evento"')===in_array($i,[0,3],true),'Crear publicación solo aparece para administración y organización');
+        verificar(str_contains($espacio['raw'],'ruta=admin"')===($i===0),'Solo administración recibe el acceso a su panel');
+    }
     verificar(paginaWeb('login',['email'=>$fixture['cuentas'][0]['email'],'password'=>$fixture['cuentas'][0]['password']])['status']===403,'Login rechaza formulario sin CSRF');
     verificar(paginaWeb('registro',['username'=>'Prueba','email'=>$fixture['prefijo'].'sin-csrf@example.invalid','password'=>'Prueba123','confirm_password'=>'Prueba123'])['status']===403,'Registro rechaza formulario sin CSRF');
     verificar(paginaWeb('api&accion=perfil&id[]=1')['status']===400,'API rechaza identificador enviado como array');
@@ -106,6 +128,24 @@ try {
         verificar(paginaAdmin('admin/'.$seccion.'/eliminar',['id'=>0],false)['status']===403,'Eliminar '.$seccion.' exige CSRF');
         verificar(paginaAdmin('admin/'.$seccion.'/crear',[],false)['status']===403,'Crear '.$seccion.' exige CSRF');
         verificar(paginaAdmin('admin/'.$seccion.'/crear',[])['status']===200,'Formulario vacío de '.$seccion.' muestra error sin fallar');
+    }
+    foreach (['admin','admin/eventos','admin/usuarios','admin/ubicaciones','admin/categorias','admin/cortes'] as $zona) {
+        $vistaZona=paginaAdmin($zona);
+        verificar($vistaZona['status']===200 && !str_contains($vistaZona['raw'],'href="index.php?ruta='.$zona.'"'),'Sin enlaces a la sección actual en '.$zona);
+    }
+    $nuevo=paginaAdmin('admin/usuarios/crear&busqueda=Ana+P&rol=Organizador');
+    verificar(str_contains($nuevo['raw'],'href="index.php?ruta=admin/usuarios&amp;busqueda=Ana+P&amp;rol=Organizador"'),'El regreso desde Nuevo usuario mantiene la búsqueda y el rol');
+    verificar(paginaWeb('admin/cortes')['status']===403,'Cortes rechaza visitantes');
+    verificar(paginaAdmin('admin/cortes')['status']===200,'Administración conserva la gestión de cortes');
+    $inicioPublico=peticion('inicio')['data'];
+    verificar(is_bool($inicioPublico['cortesPublicos'] ?? null),'La API indica si los cortes están habilitados');
+    if (!$inicioPublico['cortesPublicos']) {
+        verificar($inicioPublico['cortes']===[],'El mapa público no recibe cortes');
+        verificar(peticion('guardar-evento',0,['solicita_corte'=>1],3)['status']===403,'Un organizador no puede pedir un corte mientras están en pausa');
+        sql("UPDATE Usuario SET rol='AutoridadMunicipal' WHERE id_usuario=?",[$fixture['cuentas'][2]['id']]);
+        verificar(!str_contains(paginaWeb('menu',null,$fixture['cuentas'][2]['jar'])['raw'],'admin/cortes'),'Mi espacio respeta la pausa de cortes');
+        verificar(paginaWeb('admin/cortes',null,$fixture['cuentas'][2]['jar'])['status']===403,'El acceso municipal también queda en pausa');
+        sql("UPDATE Usuario SET rol='Usuario' WHERE id_usuario=?",[$fixture['cuentas'][2]['id']]);
     }
     verificar(paginaAdmin('admin/cortes',['id_corte'=>0,'estado'=>'Aprobado'],false)['status']===403,'Aprobar cortes exige CSRF');
     verificar(paginaAdmin('admin/cortes',['id_corte'=>[1],'estado'=>'Aprobado'])['status']===400,'Corte de calle rechaza un identificador enviado como array');
@@ -152,6 +192,11 @@ try {
         if($ruta==='salir' || str_ends_with($ruta,'/eliminar'))continue;
         $identificador=str_contains($ruta,'usuarios/editar')?$fixture['cuentas'][1]['id']:(str_contains($ruta,'categorias/editar')?$categoria:(str_contains($ruta,'ubicaciones/editar')?$ubicacionPrueba:($ruta==='usuario'?$fixture['cuentas'][1]['id']:$eid)));
         $pagina=paginaAdmin($ruta.'&id='.$identificador);
+        if ($ruta === 'bienvenida') {
+            verificar($pagina['status'] === 302 && str_ends_with($pagina['destino'], '?ruta=home'),
+                'La bienvenida solo aparece durante el alta de una cuenta');
+            continue;
+        }
         verificar(in_array($pagina['status'],[200,303],true) && !preg_match('/(Fatal error|Warning:|Uncaught|SQLSTATE)/',$pagina['raw']),'Ruta sin errores PHP: '.$ruta);
     }
     $accesoAdmin=paginaAdmin('admin/eventos/crear');
@@ -214,7 +259,7 @@ try {
     verificar(peticion('reportar',$eid,['tipo'=>'evento','motivo'=>'Prueba de moderación'],1)['status']===200,'Reportar evento');
     verificar(peticion('reportes',0,null,1)['status']===403,'Reportes privados para administradores');
     $reportes=peticion('reportes',0,null,0)['data']['reportes'];$reporte=array_values(array_filter($reportes,fn($r)=>(int)$r['destino']===$eid))[0];
-    verificar(peticion('moderar',(int)$reporte['id'],['estado'=>'resuelto','ocultar'=>false],0)['status']===200,'Resolver reporte');
+    verificar(peticion('moderar',(int)$reporte['id'],['estado'=>'resuelto','ocultar'=>false,'motivo'=>'Revisión de prueba','revision'=>0],0)['status']===200,'Resolver reporte');
     $recurrente=$datos;$recurrente['recurrencia']='mensual';$recurrente['fecha']='2027-01-31';$recurrente['fecha_fin']='';$recurrente['hora_fin']='';
     $serie=peticion('guardar-evento',0,$recurrente,0);verificar(($serie['data']['cantidad']??0)===4,'Serie mensual de cuatro fechas');
     $fechas=sql('SELECT fecha FROM Evento WHERE id_usuario=? AND fecha>=? ORDER BY fecha',[$fixture['cuentas'][0]['id'],'2027-01-31'])->fetchAll(PDO::FETCH_COLUMN);
@@ -269,11 +314,26 @@ try {
     }
     $ranking=peticion('comunidad',0,null,1)['data']['ranking'];
     verificar(in_array($ganador,array_map('intval',array_column($ranking,'id_usuario')),true),'Ranking incluye ganador fuera de los primeros 100 perfiles');
+    sql("INSERT INTO EventoExtra(id_evento,ciudad) VALUES (?,'Juan Lacaze'),(?,'Carmelo'),(?,'Carmelo')",
+        [$eventosCatalogo[5],$eventosCatalogo[9],$eventosCatalogo[12]]);
     $p1=catalogoPrueba(['texto'=>$catalogoTitulo,'orden'=>'precio'])['data'];
     $p2=catalogoPrueba(['texto'=>$catalogoTitulo,'orden'=>'precio','pagina'=>2])['data'];
     verificar($p1['total']===13 && count($p1['eventos'])===12 && count($p2['eventos'])===1,'Catálogo consulta páginas de 12 eventos');
     verificar(!array_intersect(array_column($p1['eventos'],'id_evento'),array_column($p2['eventos'],'id_evento')),'Páginas consecutivas no repiten eventos');
     verificar((float)$p1['eventos'][0]['precio_uyu']===0.0 && (float)$p2['eventos'][0]['precio_uyu']===12.0,'Orden por precio se aplica antes de paginar');
+    $filtrosCatalogo=['texto'=>$catalogoTitulo,'orden'=>'precio'];
+    $jarPerfil=$fixture['cuentas'][1]['jar'];
+    paginaWeb('perfil/editar',$datosPerfil+['ciudad'=>'Carmelo'],$jarPerfil);
+    $locales=catalogoPrueba($filtrosCatalogo,1)['data'];
+    $resto=catalogoPrueba($filtrosCatalogo+['pagina'=>2],1)['data'];
+    $idsOrdenados=array_column(array_merge($locales['eventos'],$resto['eventos']),'id_evento');
+    $prioritarios=[$eventosCatalogo[9],$eventosCatalogo[12]];
+    verificar($locales['total']===13 && $idsOrdenados===array_merge($prioritarios,array_diff($eventosCatalogo,$prioritarios)),
+        'Eventos prioriza la ciudad antes de paginar y conserva el orden por precio dentro de cada grupo');
+    verificar(catalogoPrueba(['texto'=>$catalogoTitulo],1)['data']['eventos'][0]['ciudad']==='Carmelo','Eventos prioriza la ciudad también por fecha');
+    paginaWeb('perfil/editar',$datosPerfil+['ciudad'=>''],$jarPerfil);
+    verificar(array_column(catalogoPrueba($filtrosCatalogo,1)['data']['eventos'],'id_evento')===array_column($p1['eventos'],'id_evento'),
+        'Sin ciudad, Eventos recupera el mismo orden que para visitantes');
     verificar(catalogoPrueba(['texto'=>$catalogoTitulo.' 12'])['data']['total']===1,'Buscador encuentra eventos de otras páginas');
     verificar(catalogoPrueba(['texto'=>$catalogoTitulo,'precio'=>'gratis'])['data']['total']===1,'Filtro gratis se aplica en servidor');
     verificar(catalogoPrueba(['texto'=>$catalogoTitulo,'precio'=>'pago'])['data']['total']===12,'Filtro de pago se aplica en servidor');

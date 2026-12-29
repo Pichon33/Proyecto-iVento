@@ -1,0 +1,228 @@
+@layer components {
+    [data-pagina='estadisticas'] .iv-mod-heading {
+        @apply flex-wrap;
+    }
+    [data-pagina='estadisticas'] .iv-mod-heading > div:first-of-type {
+        @apply min-w-0 flex-1;
+    }
+    [data-pagina='estadisticas'] .iv-mod-heading h1 {
+        @apply max-sm:text-xl;
+    }
+    [data-pagina='estadisticas'] .iv-mod-counts button[aria-expanded='true'] {
+        @apply border-violet-500 ring-1 ring-inset ring-violet-500 dark:border-iv-accent dark:ring-iv-accent;
+    }
+    [data-pagina='estadisticas'] .iv-mod-counts button strong {
+        @apply min-w-0;
+        overflow-wrap: anywhere;
+    }
+    [data-pagina='estadisticas'] .iv-mod-counts [data-tono='abierto'] svg {
+        @apply fill-current;
+    }
+    [data-pagina='estadisticas'] .iv-gate-event a {
+        @apply shrink-0;
+    }
+    .iv-ins-exports {
+        @apply flex items-center gap-2 self-center max-sm:w-full;
+    }
+    .iv-ins-exports button {
+        @apply max-sm:flex-auto;
+    }
+    #detalle-indicador:not([hidden]) {
+        @apply mt-3 flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm;
+    }
+    #detalle-indicador span {
+        @apply min-w-40 flex-1;
+    }
+    .iv-ins-layout {
+        @apply mt-4 grid grid-cols-1 gap-4 text-sm lg:grid-cols-[1.55fr_1fr];
+        overflow-wrap: anywhere;
+    }
+    .iv-ins-layout .iv-panel {
+        @apply p-4 sm:p-5;
+    }
+    .iv-ins-layout :is(h2, summary) {
+        @apply m-0 flex items-center gap-2 text-base font-bold;
+    }
+    .iv-ins-layout :is(h2, summary) svg {
+        @apply shrink-0 text-violet-700 dark:text-iv-accent;
+    }
+    .iv-ins-layout small {
+        @apply text-xs text-slate-600 dark:text-iv-muted;
+    }
+    .iv-ins-layout p {
+        @apply m-0 mt-2 leading-relaxed;
+    }
+    .iv-ins-layout dl {
+        @apply mb-3 mt-2;
+    }
+    .iv-ins-layout dl div,
+    .iv-ins-rate div,
+    .iv-ins-coupon > div,
+    .iv-ins-head,
+    .iv-ins-chart-top,
+    .iv-ins-axis {
+        @apply flex flex-wrap items-center justify-between gap-2;
+    }
+    .iv-ins-layout dt {
+        @apply text-slate-600 dark:text-iv-muted;
+    }
+    .iv-ins-layout dd {
+        @apply m-0 font-semibold tabular-nums;
+    }
+    .iv-ins-layout dl div {
+        @apply py-2;
+    }
+    .iv-ins-rate {
+        @apply mt-2 rounded-xl bg-violet-50 p-3 font-semibold text-violet-800 dark:bg-iv-action/15 dark:text-iv-accent;
+    }
+    .iv-ins-rate small {
+        @apply block font-normal;
+    }
+    .iv-ins-layout progress {
+        @apply block h-2 w-full appearance-none overflow-hidden rounded-full border-0 bg-slate-200 dark:bg-iv-line;
+        --relleno: linear-gradient(90deg, #0284c7, #8443ee);
+    }
+    .iv-ins-rate progress {
+        @apply my-2;
+    }
+    .iv-ins-layout progress::-webkit-progress-bar {
+        background: transparent;
+    }
+    .iv-ins-layout progress::-webkit-progress-value {
+        background: var(--relleno);
+        border-radius: 999px;
+    }
+    .iv-ins-layout progress::-moz-progress-bar {
+        background: var(--relleno);
+        border-radius: 999px;
+    }
+    .iv-ins-head select.iv-input {
+        @apply w-auto max-w-full py-2 pl-2 text-sm;
+    }
+    .iv-ins-activity .iv-mod-tabs {
+        @apply my-3 max-sm:w-full;
+    }
+    .iv-ins-activity .iv-mod-tabs button {
+        @apply max-sm:flex-1 max-sm:px-1 max-sm:text-xs;
+    }
+    .iv-ins-chart-top {
+        @apply mb-5 min-h-8 gap-1 text-xs font-semibold;
+    }
+    .iv-ins-chart-top output {
+        @apply rounded-lg bg-violet-50 px-2 py-1 text-violet-800 tabular-nums dark:bg-iv-action/20 dark:text-iv-accent;
+    }
+    .iv-ins-plot {
+        @apply flex h-44 gap-2;
+    }
+    .iv-ins-y,
+    .iv-ins-axis {
+        @apply text-xs tabular-nums text-slate-500 dark:text-iv-muted;
+    }
+    .iv-ins-y {
+        @apply -my-2 flex flex-col justify-between text-right;
+    }
+    .iv-ins-axis {
+        @apply my-3 pl-5;
+    }
+    .iv-ins-graph {
+        @apply relative flex-1 border-y border-slate-200 dark:border-iv-line;
+    }
+    .iv-ins-graph::before {
+        content: '';
+        @apply absolute inset-x-0 top-1/2 h-px bg-slate-200 dark:bg-iv-line;
+    }
+    .iv-ins-graph svg,
+    .iv-ins-graph input {
+        @apply absolute inset-0 m-0 h-full w-full border-0 p-0;
+    }
+    .iv-ins-graph input {
+        @apply cursor-crosshair opacity-0;
+        touch-action: pan-y;
+    }
+    .iv-ins-graph:has(input:focus-visible) {
+        @apply rounded outline-2 outline-offset-4 outline-violet-500;
+    }
+    .iv-ins-cursor {
+        @apply absolute inset-y-0 border-l border-violet-400;
+    }
+    .iv-ins-cursor i {
+        @apply absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-violet-600 shadow-sm;
+    }
+    .iv-ins-bruno,
+    .iv-ins-community {
+        @apply lg:col-span-2;
+    }
+    .iv-ins-layout .iv-ins-bruno {
+        @apply flex items-center gap-3 bg-gradient-to-r from-violet-50 to-sky-50 sm:gap-5 dark:from-iv-plum dark:to-iv-surface;
+    }
+    .iv-ins-bruno img {
+        @apply w-16 min-w-16 object-contain sm:size-24;
+    }
+    .iv-ins-bruno p {
+        @apply mt-1;
+    }
+    .iv-ins-rating {
+        @apply my-4 flex items-center gap-3;
+    }
+    .iv-ins-rating strong {
+        @apply text-3xl font-bold;
+    }
+    .iv-ins-stars,
+    .iv-ins-bar span:first-child {
+        @apply flex items-center gap-1 text-amber-500 dark:text-amber-300;
+    }
+    .iv-ins-bar {
+        @apply my-2 grid grid-cols-[2rem_1fr_3.5rem_2rem] items-center gap-2 text-right tabular-nums;
+    }
+    .iv-ins-bar progress {
+        --relleno: linear-gradient(90deg, #e49312, #fbbf24);
+    }
+    .iv-ins-layout summary {
+        @apply min-h-8 cursor-pointer list-none;
+    }
+    .iv-ins-layout details[open] summary {
+        @apply mb-4;
+    }
+    .iv-ins-layout details[open] summary svg:last-child {
+        @apply rotate-90;
+    }
+    .iv-ins-layout details {
+        @apply self-start;
+    }
+    .iv-ins-amount strong {
+        @apply block text-xl tabular-nums;
+    }
+    .iv-ins-coupon,
+    .iv-ins-opinion + .iv-ins-opinion {
+        @apply mt-3 border-t border-slate-200 pt-3 dark:border-iv-line;
+    }
+    .iv-ins-opinion p {
+        @apply mt-1 whitespace-pre-line;
+    }
+    .iv-ins-photos {
+        @apply mt-3 grid grid-cols-3 gap-2 md:grid-cols-6;
+    }
+    .iv-ins-photos button {
+        @apply aspect-square cursor-zoom-in overflow-hidden rounded-xl border-0 bg-slate-100 p-0 dark:bg-iv-raised;
+    }
+    .iv-ins-photos img {
+        @apply size-full object-cover;
+    }
+    @media (max-width: 380px) {
+        .iv-ins-layout .iv-panel {
+            @apply p-3;
+        }
+        .iv-ins-exports button {
+            @apply px-2 text-xs;
+        }
+        .iv-ins-axis {
+            @apply pl-0 text-[10px];
+        }
+        .iv-ins-bruno img {
+            @apply size-12 min-w-12;
+        }
+        .iv-ins-head select.iv-input {
+            @apply text-xs;
+        }
+    }
+}

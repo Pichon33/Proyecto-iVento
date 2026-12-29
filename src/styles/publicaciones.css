@@ -1,0 +1,119 @@
+@layer components {
+    [data-pagina='publicaciones'] [hidden] {
+        display: none;
+    }
+    [data-pagina='publicaciones'] .iv-mod-heading {
+        @apply flex-wrap;
+    }
+    [data-pagina='publicaciones'] .iv-mod-heading > div {
+        @apply min-w-0 flex-1;
+    }
+    .iv-pub-create {
+        @apply max-sm:w-full;
+    }
+    .iv-mod-counts [data-tono='rechazada'] span,
+    .iv-mod-status[data-tono='rechazada'],
+    .iv-pub-reason {
+        @apply bg-rose-50 text-rose-800 dark:bg-rose-400/10 dark:text-rose-300;
+    }
+    [data-pagina='publicaciones'] .iv-mod-tabs {
+        @apply max-sm:w-full;
+    }
+    [data-pagina='publicaciones'] .iv-mod-tabs button {
+        @apply max-sm:flex-1 max-sm:px-1 max-sm:text-xs;
+    }
+    .iv-pub-search {
+        @apply flex w-full items-center gap-2 sm:max-w-sm;
+    }
+    .iv-pub-search input,
+    .iv-pub-filters :is(input, select, label) {
+        @apply min-w-0;
+    }
+    .iv-pub-filters {
+        @apply mt-3 grid grid-cols-1 gap-3 p-3 min-[420px]:grid-cols-2 lg:grid-cols-5;
+    }
+    .iv-pub-filters .iv-input {
+        @apply text-sm;
+    }
+    .iv-pub-grid {
+        @apply grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3;
+    }
+    .iv-pub-card {
+        @apply flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-sm shadow-sm dark:border-iv-line dark:bg-iv-surface;
+        overflow-wrap: anywhere;
+    }
+    .iv-pub-cover {
+        @apply relative;
+    }
+    .iv-pub-cover > :first-child {
+        @apply h-36;
+    }
+    .iv-pub-cover > span {
+        @apply absolute top-3 left-3 rounded-full bg-white shadow-sm dark:bg-iv-surface;
+    }
+    .iv-pub-body {
+        @apply flex flex-1 flex-col gap-2 p-4;
+    }
+    .iv-pub-meta {
+        @apply text-xs font-semibold text-violet-700 dark:text-iv-accent;
+    }
+    .iv-pub-body h3 {
+        @apply m-0 text-lg font-bold leading-tight;
+    }
+    .iv-pub-body p {
+        @apply m-0 flex items-start gap-2 text-slate-600 dark:text-iv-muted;
+    }
+    .iv-pub-body p svg {
+        @apply mt-0.5 shrink-0 text-violet-600 dark:text-iv-accent;
+    }
+    .iv-pub-reason {
+        @apply rounded-xl p-3 text-sm;
+    }
+    .iv-pub-reason strong {
+        @apply mb-1 block;
+    }
+    .iv-pub-stats {
+        @apply mt-auto grid grid-cols-3 py-3 text-center;
+    }
+    .iv-pub-stats div {
+        @apply font-bold tabular-nums;
+    }
+    .iv-pub-stats div + div {
+        @apply border-l border-slate-200 dark:border-iv-line;
+    }
+    .iv-pub-stats svg {
+        @apply mr-1 inline-block align-text-bottom text-violet-600 dark:text-iv-accent;
+    }
+    .iv-pub-stats div:last-child svg {
+        @apply fill-current text-amber-500 dark:text-amber-300;
+    }
+    .iv-pub-stats small {
+        @apply mt-1 block text-xs font-normal text-slate-600 dark:text-iv-muted;
+    }
+    .iv-pub-actions {
+        @apply flex gap-2;
+    }
+    .iv-pub-actions > :is(a, button) {
+        @apply flex-auto gap-1 px-2;
+    }
+    .iv-pub-person {
+        @apply flex items-center justify-between gap-2 border-t border-slate-200 py-2 dark:border-iv-line;
+    }
+    .iv-pub-person small {
+        @apply shrink-0;
+    }
+    @media (max-width: 370px) {
+        .iv-pub-body {
+            @apply p-3;
+        }
+        .iv-pub-actions svg {
+            display: none;
+        }
+        .iv-pub-actions > :is(a, button) {
+            @apply text-xs;
+        }
+        [data-pagina='publicaciones'] .iv-mod-heading h1 {
+            @apply text-xl;
+        }
+    }
+}

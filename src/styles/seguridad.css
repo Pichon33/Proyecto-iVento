@@ -1,0 +1,233 @@
+@layer components {
+    #nav-seguridad .iv-saved-link svg {
+        @apply size-5 shrink-0;
+    }
+    .iv-sec-summary,
+    .iv-sec-card {
+        @apply scroll-mt-4 rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-iv-line dark:bg-iv-surface;
+    }
+    .iv-sec-summary {
+        @apply border-violet-200 p-4 sm:p-5 dark:border-violet-400/30;
+        background-image: linear-gradient(115deg, #8653ed12, transparent 85%);
+    }
+    .iv-sec-summary progress,
+    .iv-sec-strength progress {
+        @apply my-4 block h-2 w-full appearance-none overflow-hidden rounded-full border-0 bg-slate-200 dark:bg-iv-line;
+        --avance: linear-gradient(90deg, #169eff, #8747f5);
+    }
+    .iv-app[data-pagina='seguridad'] progress::-webkit-progress-bar {
+        background: transparent;
+    }
+    .iv-app[data-pagina='seguridad'] progress::-webkit-progress-value {
+        background: var(--avance);
+        border-radius: 20px;
+    }
+    .iv-app[data-pagina='seguridad'] progress::-moz-progress-bar {
+        background: var(--avance);
+        border-radius: 20px;
+    }
+    .iv-sec-shield,
+    .iv-sec-icon {
+        @apply grid size-10 shrink-0 place-items-center rounded-xl bg-violet-50 text-violet-700 dark:bg-iv-action/15 dark:text-iv-accent;
+    }
+    .iv-sec-shield {
+        @apply size-12 rounded-2xl bg-violet-100 dark:bg-iv-action/25;
+    }
+    .iv-sec-link {
+        @apply inline-flex cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-left text-sm font-semibold text-violet-700 no-underline hover:underline dark:text-iv-accent;
+    }
+    .iv-sec-card {
+        @apply mb-2.5 text-sm transition-colors hover:border-violet-300 dark:hover:border-violet-500/60;
+    }
+    .iv-sec-card[open] {
+        @apply border-violet-300 dark:border-iv-accent/40;
+    }
+    .iv-sec-card summary {
+        @apply grid min-h-16 cursor-pointer list-none grid-cols-[auto_1fr_auto_auto] items-center gap-x-3 gap-y-1 rounded-2xl px-4 py-3 sm:text-base;
+    }
+    .iv-sec-card summary::-webkit-details-marker {
+        display: none;
+    }
+    .iv-sec-chevron {
+        @apply size-4 rotate-90 text-violet-600 transition-transform dark:text-iv-accent;
+    }
+    .iv-sec-card[open] .iv-sec-chevron {
+        @apply -rotate-90;
+    }
+    .iv-sec-badge {
+        @apply inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-slate-600 dark:bg-iv-raised dark:text-iv-muted;
+    }
+    .iv-sec-badge[data-tono='verde'] {
+        @apply bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300;
+    }
+    .iv-sec-badge[data-tono='naranja'] {
+        @apply bg-amber-50 text-amber-900 dark:bg-amber-950/70 dark:text-amber-200;
+    }
+    .iv-sec-badge[data-tono='azul'] {
+        @apply bg-blue-50 text-blue-800 dark:bg-blue-950 dark:text-blue-200;
+    }
+    .iv-sec-badge[data-tono='rojo'] {
+        @apply bg-rose-50 text-rose-800 dark:bg-rose-950 dark:text-rose-200;
+    }
+    .iv-sec-badge[data-tono='violeta'] {
+        @apply bg-violet-50 text-violet-800 dark:bg-iv-action/20 dark:text-iv-accent;
+    }
+    .iv-sec-card summary .iv-sec-badge::before {
+        content: '';
+        @apply size-1.5 rounded-full bg-current;
+    }
+    .iv-sec-content {
+        @apply mx-4 border-t border-slate-200 py-4 dark:border-iv-line;
+    }
+    .iv-sec-content .iv-input {
+        @apply max-w-lg;
+    }
+    .iv-sec-content > form[data-acceso]:not(#form-clave) {
+        @apply max-w-lg;
+    }
+    .iv-sec-row {
+        @apply flex flex-wrap items-center gap-3 py-3;
+    }
+    .iv-sec-row + .iv-sec-row {
+        @apply border-t border-slate-200 dark:border-iv-line;
+    }
+    .iv-sec-row small {
+        @apply mt-1 block text-xs leading-relaxed text-slate-600 dark:text-iv-muted;
+    }
+    .iv-sec-row > svg {
+        @apply text-violet-600 dark:text-iv-accent;
+    }
+    .iv-sec-row .iv-sec-badge {
+        @apply size-9 justify-center rounded-full p-0;
+    }
+    #form-clave {
+        @apply grid items-start gap-4;
+    }
+    #form-clave > * {
+        @apply min-w-0;
+    }
+    #coincidencia {
+        @apply m-0 text-xs;
+    }
+    #coincidencia:empty {
+        display: none;
+    }
+    @media (width >= 768px) {
+        #form-clave {
+            @apply grid-cols-[1.25fr_1fr] gap-x-6;
+        }
+        #form-clave > * {
+            grid-column: 1;
+        }
+        #form-clave .iv-sec-strength {
+            grid-column: 2;
+            grid-row: 1/3;
+        }
+        #form-clave .iv-sec-strength ul {
+            @apply grid-cols-1 gap-2;
+        }
+        #form-clave .iv-sec-keep {
+            grid-column: 2;
+            grid-row: 3/5;
+        }
+    }
+    .iv-sec-strength {
+        @apply rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-600 dark:bg-iv-raised dark:text-iv-muted;
+    }
+    .iv-sec-strength progress {
+        @apply my-2.5 h-1.5;
+    }
+    .iv-sec-strength progress[value='1'] {
+        --avance: #f43f5e;
+    }
+    .iv-sec-strength progress[value='2'] {
+        --avance: #e9a20b;
+    }
+    .iv-sec-strength progress[value='4'] {
+        --avance: #10b981;
+    }
+    .iv-sec-strength ul {
+        @apply m-0 grid list-none gap-1 p-0 sm:grid-cols-2;
+    }
+    .iv-sec-strength li::before {
+        content: '○';
+        @apply mr-2;
+    }
+    .iv-sec-strength .cumple {
+        @apply text-emerald-800 dark:text-emerald-300;
+    }
+    .iv-sec-strength .cumple::before {
+        content: '✓';
+    }
+    .iv-sec-eye {
+        @apply absolute right-1 top-1/2 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-xl border-0 bg-transparent text-slate-500 dark:text-iv-muted;
+    }
+    .iv-sec-eye[aria-pressed='true'] {
+        @apply bg-violet-100 text-violet-800 dark:bg-iv-action/20 dark:text-iv-accent;
+    }
+    .iv-sec-steps {
+        @apply m-0 mb-4 flex list-none items-center justify-between gap-1 rounded-xl bg-slate-50 p-3 text-xs font-medium text-slate-600 dark:bg-iv-raised dark:text-iv-muted;
+    }
+    .iv-sec-steps li {
+        @apply flex flex-col items-center gap-1 sm:flex-row sm:gap-2;
+    }
+    .iv-sec-steps span {
+        @apply grid size-6 place-items-center rounded-full bg-slate-200 dark:bg-iv-line;
+    }
+    .iv-sec-steps [aria-current] {
+        @apply font-bold text-violet-700 dark:text-iv-accent;
+    }
+    .iv-sec-steps [aria-current] span {
+        @apply bg-iv-action text-white;
+    }
+    #casillas-codigo:has(.iv-sec-otp) {
+        --paso: clamp(32px, 10vw, 48px);
+        /* Al completar el sexto dígito, el cursor queda fuera de las casillas.
+           Recortar sin permitir que el navegador desplace el campo al enfocarlo. */
+        @apply mx-auto overflow-clip rounded-lg;
+        width: calc(6 * var(--paso) - 4px);
+        background: repeating-linear-gradient(
+            90deg,
+            #8854e820 0 calc(var(--paso) - 4px),
+            transparent calc(var(--paso) - 4px) var(--paso)
+        );
+    }
+    #casillas-codigo:has(.iv-sec-otp:focus) {
+        @apply ring-2 ring-violet-500;
+    }
+    #codigo.iv-sec-otp {
+        @apply block border-0 bg-transparent text-left font-mono text-2xl font-bold shadow-none outline-none;
+        width: calc(6.5 * var(--paso));
+        padding-inline: calc(var(--paso) / 2 - 0.5ch - 2px) 0;
+        letter-spacing: calc(var(--paso) - 1ch);
+    }
+    #mis-codigos li {
+        @apply max-[370px]:text-xs;
+    }
+    #acciones-codigos[hidden],
+    .iv-sec-eye[hidden],
+    #alternar-codigo[hidden] {
+        @apply hidden;
+    }
+    @media (width < 540px) {
+        .iv-sec-card summary {
+            @apply grid-cols-[auto_1fr_auto] gap-x-2.5 px-3;
+        }
+        .iv-sec-icon {
+            @apply row-span-2;
+        }
+        .iv-sec-chevron {
+            @apply col-start-3 row-span-2 row-start-1;
+        }
+        .iv-sec-card summary .iv-sec-badge {
+            @apply col-start-2 row-start-2 py-1 text-[11px];
+        }
+        .iv-sec-row > form,
+        .iv-sec-row .iv-btn-light {
+            @apply w-full;
+        }
+        .iv-sec-summary h2 {
+            @apply text-base;
+        }
+    }
+}

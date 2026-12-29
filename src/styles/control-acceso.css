@@ -1,0 +1,222 @@
+@layer components {
+    [data-pagina='control-acceso'] [hidden] {
+        display: none;
+    }
+    [data-pagina='control-acceso'] #app-contenido {
+        @apply max-w-5xl;
+    }
+    [data-pagina='control-acceso'] .iv-mod-heading > div {
+        @apply min-w-0;
+    }
+    [data-pagina='control-acceso'] .iv-mod-heading h1 {
+        @apply max-sm:text-xl;
+    }
+    [data-pagina='control-acceso'] .iv-mod-counts [data-tono='violeta'] span {
+        @apply bg-violet-50 text-violet-700 dark:bg-iv-action/20 dark:text-iv-accent;
+    }
+    .iv-gate-event {
+        @apply mb-4 flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between;
+    }
+    .iv-gate-event > div {
+        @apply flex min-w-0 items-center gap-3 sm:gap-4;
+        overflow-wrap: anywhere;
+    }
+    .iv-gate-event button {
+        @apply shrink-0;
+    }
+    .iv-gate-event button:disabled {
+        @apply cursor-not-allowed;
+    }
+    .iv-gate-cover {
+        @apply size-20 shrink-0 overflow-hidden rounded-xl sm:h-28 sm:w-40;
+    }
+    .iv-gate-cover > :is(img, div) {
+        @apply size-full;
+    }
+    .iv-gate-cover svg {
+        @apply size-12;
+    }
+    .iv-gate-event h2 {
+        @apply my-1 text-base leading-snug sm:text-xl;
+    }
+    .iv-gate-event p {
+        @apply m-0 mt-1 flex items-start gap-1.5 text-xs text-slate-600 sm:text-sm dark:text-iv-muted;
+    }
+    .iv-gate-event p svg {
+        @apply shrink-0 text-violet-700 dark:text-iv-accent;
+    }
+    .iv-gate-occupancy {
+        @apply my-4 flex flex-wrap items-center justify-between gap-2 p-4 text-sm;
+    }
+    .iv-gate-occupancy small {
+        @apply w-full text-xs text-slate-600 dark:text-iv-muted;
+    }
+    .iv-gate-occupancy progress {
+        @apply h-2 w-full appearance-none overflow-hidden rounded-full border-0 bg-slate-100 dark:bg-iv-raised;
+        --barra: linear-gradient(90deg, #0284c7, #8443ee);
+    }
+    .iv-gate-occupancy [data-nivel='alto'] {
+        --barra: #e29419;
+    }
+    .iv-gate-occupancy [data-nivel='lleno'] {
+        --barra: #e34567;
+    }
+    .iv-gate-occupancy progress::-webkit-progress-bar {
+        background: transparent;
+    }
+    .iv-gate-occupancy progress::-webkit-progress-value {
+        background: var(--barra);
+        border-radius: 999px;
+    }
+    .iv-gate-occupancy progress::-moz-progress-bar {
+        background: var(--barra);
+        border-radius: 999px;
+    }
+    .iv-gate-tools {
+        @apply mb-4 grid grid-cols-2 gap-2 md:grid-cols-[1fr_12rem_12rem];
+    }
+    .iv-gate-tools input {
+        @apply max-md:col-span-2;
+    }
+    .iv-gate-tools select {
+        @apply min-w-0 pl-2 pr-7 text-sm;
+    }
+    .iv-gate-table {
+        @apply w-full border-separate border-spacing-0 text-left text-sm;
+        overflow-wrap: anywhere;
+    }
+    .iv-gate-table th div {
+        @apply flex min-w-0 items-center gap-3;
+    }
+    .iv-gate-table td {
+        @apply text-slate-600 dark:text-iv-muted;
+    }
+    .iv-gate-table td:last-child,
+    .iv-gate-foot,
+    .iv-gate-summary span {
+        @apply tabular-nums;
+    }
+    #historial-puerta .iv-pub-person {
+        overflow-wrap: anywhere;
+    }
+    .iv-gate-table th {
+        @apply text-left;
+    }
+    #historial-puerta,
+    .iv-gate-foot {
+        @apply text-sm;
+    }
+    #historial-puerta time,
+    #ultimos-puerta time {
+        @apply shrink-0 text-xs text-slate-600 dark:text-iv-muted;
+    }
+    .iv-gate-foot {
+        @apply flex items-center justify-between gap-3;
+    }
+    @media (width >= 768px) {
+        .iv-gate-table {
+            @apply table-fixed overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-iv-line dark:bg-iv-surface;
+        }
+        .iv-gate-table :is(th, td) {
+            @apply px-4 py-3;
+        }
+        .iv-gate-table thead {
+            @apply bg-slate-100 text-xs text-slate-600 dark:bg-iv-raised dark:text-iv-muted;
+        }
+        .iv-gate-table thead th:first-child {
+            @apply w-[34%];
+        }
+        .iv-gate-table thead th:last-child {
+            @apply w-[26%];
+        }
+        .iv-gate-table tbody tr + tr > * {
+            @apply border-t border-slate-200 dark:border-iv-line;
+        }
+    }
+    @media (width < 768px) {
+        .iv-gate-table {
+            @apply block;
+        }
+        .iv-gate-table thead {
+            @apply sr-only;
+        }
+        .iv-gate-table tbody {
+            @apply grid gap-2;
+        }
+        .iv-gate-table tr {
+            @apply grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm dark:border-iv-line dark:bg-iv-surface;
+        }
+        .iv-gate-table td {
+            @apply text-xs;
+        }
+        .iv-gate-table td:nth-child(2) {
+            @apply pl-12;
+        }
+        .iv-gate-table td:nth-child(3) {
+            @apply col-start-2 row-start-1;
+        }
+        .iv-gate-table td:last-child {
+            @apply col-span-2 pl-12;
+        }
+    }
+    .iv-gate-summary {
+        @apply mb-3 flex flex-wrap items-center justify-between gap-2;
+    }
+    .iv-gate-summary span {
+        @apply rounded-full bg-violet-50 px-3 py-1 text-xs font-bold text-violet-800 dark:bg-iv-action/20 dark:text-iv-accent;
+    }
+    .iv-gate-reader {
+        @apply relative mx-auto mb-3 aspect-square w-full max-w-[40dvh] overflow-hidden rounded-2xl bg-black;
+    }
+    .iv-gate-reader video {
+        @apply absolute inset-0 size-full object-cover;
+    }
+    .iv-gate-reader div {
+        @apply absolute inset-[10%] rounded-2xl border-2 border-white/90;
+        box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.4);
+    }
+    .iv-gate-controls {
+        @apply my-3 grid gap-2;
+    }
+    .iv-gate-controls .iv-btn {
+        @apply min-h-12;
+    }
+    .iv-gate-wake {
+        @apply my-2 flex min-h-11 cursor-pointer items-center gap-2;
+    }
+    .iv-gate-wake input {
+        @apply m-0 size-5 accent-violet-600;
+    }
+    .iv-gate-result {
+        @apply flex items-center gap-3 rounded-xl p-3;
+    }
+    .iv-gate-result strong {
+        @apply text-base;
+    }
+    .iv-gate-result[data-tono='info'] {
+        @apply bg-slate-100 text-slate-700 dark:bg-iv-raised dark:text-iv-muted;
+    }
+    .iv-gate-result[data-tono='resuelto'] {
+        @apply bg-emerald-50 text-emerald-900 dark:bg-emerald-400/15 dark:text-emerald-200;
+    }
+    .iv-gate-result[data-tono='abierto'] {
+        @apply bg-amber-50 text-amber-900 dark:bg-amber-400/15 dark:text-amber-200;
+    }
+    .iv-gate-result[data-tono='rechazada'] {
+        @apply bg-rose-50 text-rose-900 dark:bg-rose-400/15 dark:text-rose-200;
+    }
+    @media (width < 380px) {
+        .iv-gate-event {
+            @apply p-3;
+        }
+        .iv-gate-cover {
+            @apply size-14;
+        }
+        .iv-gate-tools select {
+            @apply text-xs;
+        }
+        [data-pagina='control-acceso'] .iv-mod-total .iv-btn-light {
+            @apply px-2 text-xs;
+        }
+    }
+}

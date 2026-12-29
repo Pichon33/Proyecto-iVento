@@ -10,5 +10,5 @@ return [
     'remitente' => 'apexdigitaleventos@gmail.com',
     'nombre' => 'iVento',
     // Al publicar: URL HTTPS del sitio, sin barra final. También admite IVENTO_URL_BASE.
-    'url_base' => 'http://localhost/PHP/Proyecto-SEO',
+    'url_base' => 'http://localhost/PHP/iVento',
 ];

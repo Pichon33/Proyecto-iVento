@@ -1,0 +1,149 @@
+@layer components {
+    [data-pagina='cupones'] .iv-mod-heading {
+        @apply flex-wrap;
+    }
+    [data-pagina='cupones'] .iv-mod-heading h1 {
+        @apply max-sm:text-xl;
+    }
+    [data-pagina='cupones'] .iv-mod-heading .iv-btn {
+        @apply self-center max-sm:w-full;
+    }
+    #metricas-cupon button {
+        @apply min-w-0;
+        overflow-wrap: anywhere;
+    }
+    #filtros-cupon {
+        @apply mt-4 grid grid-cols-[1fr_auto] items-end gap-3 p-3 sm:p-4 lg:grid-cols-[2fr_1fr_1fr_1.3fr];
+    }
+    #opciones-cupon {
+        @apply col-span-full grid grid-cols-2 gap-3 sm:grid-cols-3 lg:contents;
+    }
+    #opciones-cupon label:last-child {
+        @apply max-sm:col-span-full;
+    }
+    #abrir-filtros-cupon {
+        @apply min-h-12 px-3;
+    }
+    @media (width < 64rem) {
+        #abrir-filtros-cupon[aria-expanded='false'] + #opciones-cupon {
+            display: none;
+        }
+    }
+    #filtros-cupon label,
+    .iv-cp-form label {
+        @apply min-w-0;
+    }
+    #filtros-cupon .iv-input,
+    .iv-cp-form .iv-input {
+        @apply min-w-0 max-w-full;
+    }
+    .iv-cp-results {
+        @apply my-4 flex items-center justify-between gap-2;
+    }
+    .iv-cp-results h2 {
+        @apply m-0 text-lg font-bold;
+    }
+    .iv-cp-results button:disabled {
+        @apply cursor-default opacity-50;
+    }
+    #lista-cupones {
+        @apply grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3;
+    }
+    .iv-cp-ticket {
+        @apply flex min-w-0 flex-col overflow-hidden rounded-2xl border-0 bg-white p-0 text-sm dark:bg-iv-surface;
+        mask:
+            radial-gradient(circle at left 6.5rem, transparent 7px, black 8px) left/51% 100% no-repeat,
+            radial-gradient(circle at right 6.5rem, transparent 7px, black 8px) right/51% 100% no-repeat;
+    }
+    .iv-cp-face {
+        @apply flex h-[6.5rem] items-center gap-4 rounded-t-2xl border border-b-0 border-violet-200 bg-gradient-to-r from-violet-100 to-sky-50 px-5 dark:border-iv-line dark:from-iv-plum dark:to-iv-surface;
+    }
+    .iv-cp-face > strong {
+        @apply shrink-0 text-4xl font-bold tracking-tight text-violet-700 dark:text-iv-accent;
+    }
+    .iv-cp-face > strong span {
+        @apply text-2xl;
+    }
+    .iv-cp-face h3 {
+        @apply m-0 mt-1 text-base font-bold tracking-wide leading-tight;
+        overflow-wrap: anywhere;
+    }
+    .iv-cp-ticket[data-estado='Vencido'] .iv-cp-face,
+    .iv-cp-ticket[data-estado='Agotado'] .iv-cp-face {
+        @apply from-slate-100 to-slate-50 dark:from-iv-raised dark:to-iv-surface;
+    }
+    .iv-cp-info,
+    .iv-cp-price {
+        @apply flex flex-1 flex-col gap-2 border-x border-slate-200 p-4 dark:border-iv-line;
+        position: relative;
+    }
+    .iv-cp-info::before,
+    .iv-cp-price::before {
+        content: '';
+        @apply absolute inset-x-3 top-0 h-px;
+        background: repeating-linear-gradient(90deg, #9782d5 0 5px, transparent 5px 9px);
+    }
+    .iv-cp-info p {
+        @apply m-0 flex items-center gap-2 text-xs text-slate-600 dark:text-iv-muted;
+    }
+    .iv-cp-info p svg {
+        @apply shrink-0;
+    }
+    .iv-cp-info progress {
+        @apply h-1.5 w-full appearance-none overflow-hidden rounded-full border-0 bg-slate-100 dark:bg-iv-line;
+    }
+    .iv-cp-info progress::-webkit-progress-bar {
+        background: transparent;
+    }
+    .iv-cp-info progress::-webkit-progress-value {
+        background: linear-gradient(90deg, #089cca, #8649ef);
+    }
+    .iv-cp-info progress::-moz-progress-bar {
+        background: linear-gradient(90deg, #089cca, #8649ef);
+    }
+    .iv-cp-actions {
+        @apply grid grid-cols-2 gap-2 rounded-b-2xl border border-t-0 border-slate-200 px-4 pb-4 dark:border-iv-line;
+    }
+    .iv-cp-actions button:last-child:nth-child(odd) {
+        @apply col-span-full;
+    }
+    .iv-cp-actions button,
+    .iv-cp-form .iv-btn-light {
+        @apply px-2;
+    }
+    .iv-cp-form {
+        @apply grid grid-cols-1 gap-4;
+    }
+    .iv-cp-price {
+        @apply flex-row flex-wrap items-center justify-between rounded-b-2xl border-b;
+    }
+    .iv-cp-price strong {
+        @apply text-base text-violet-700 dark:text-iv-accent;
+    }
+    .iv-cp-form [aria-pressed='true'] {
+        @apply border-violet-500 bg-violet-50 text-violet-800 dark:border-iv-accent dark:bg-iv-action/20 dark:text-iv-accent;
+    }
+    .iv-cp-error {
+        @apply text-red-700 dark:text-red-300;
+    }
+    .iv-cp-save {
+        @apply sticky bottom-0 flex gap-2 bg-white py-3 dark:bg-iv-surface;
+    }
+    @media (max-width: 380px) {
+        .iv-cp-face {
+            @apply gap-3 px-3;
+        }
+        .iv-cp-face > strong {
+            @apply text-3xl;
+        }
+        .iv-cp-face h3 {
+            @apply text-sm leading-tight;
+        }
+        .iv-cp-actions button {
+            @apply gap-1 text-xs;
+        }
+        .iv-cp-save button {
+            @apply px-2 text-sm;
+        }
+    }
+}

@@ -76,5 +76,5 @@ return [
     'Tomás Bell',
     'Víboras y Vacas',
     'Zagarzazú',
-    'Zanja Honda'
+    'Zanja Honda',
 ];

@@ -1,0 +1,252 @@
+[
+    {
+        "ciudad": "Juan Lacaze",
+        "titulo": "Canciones en la rambla",
+        "categoria": "Música",
+        "imagen": "musica",
+        "dia": 0,
+        "hora": 18,
+        "precio": 350,
+        "descripcion": "Tres bandas locales, feria de vinilos y un cierre acústico junto al río."
+    },
+    {
+        "ciudad": "Carmelo",
+        "titulo": "La mesa del puerto",
+        "categoria": "Gastronomía",
+        "imagen": "feria",
+        "dia": 0,
+        "hora": 12,
+        "precio": 0,
+        "descripcion": "Cocineros de la zona comparten recetas del litoral en puestos al aire libre."
+    },
+    {
+        "ciudad": "Colonia del Sacramento",
+        "titulo": "Cine bajo las estrellas",
+        "categoria": "Arte y cultura",
+        "imagen": "cultura",
+        "dia": 1,
+        "hora": 19,
+        "precio": 250,
+        "descripcion": "Cortometrajes uruguayos y una charla con realizadores. Traé manta o reposera."
+    },
+    {
+        "ciudad": "Rosario",
+        "titulo": "Torneo de básquet 3×3",
+        "categoria": "Deporte",
+        "imagen": "deportes",
+        "dia": 2,
+        "hora": 16,
+        "precio": 0,
+        "descripcion": "Partidos cortos por equipos, desafíos de triples y una final abierta al público."
+    },
+    {
+        "ciudad": "Nueva Helvecia",
+        "titulo": "Robots en movimiento",
+        "categoria": "Tecnología",
+        "imagen": "tecnologia",
+        "dia": 3,
+        "hora": 14,
+        "precio": 180,
+        "descripcion": "Armá un vehículo sencillo y programá su primer recorrido en equipo."
+    },
+    {
+        "ciudad": "Juan Lacaze",
+        "titulo": "Mercado de emprendedores",
+        "categoria": "Feria",
+        "imagen": "feria",
+        "dia": 4,
+        "hora": 10,
+        "precio": 0,
+        "descripcion": "Paseá entre puestos de cerámica, encuadernación, ropa y productos de huerta."
+    },
+    {
+        "ciudad": "Nueva Palmira",
+        "titulo": "Aves de la costa",
+        "categoria": "Naturaleza",
+        "imagen": "naturaleza",
+        "dia": 5,
+        "hora": 8,
+        "precio": 120,
+        "descripcion": "Caminata guiada para aprender a identificar aves a través de sus cantos."
+    },
+    {
+        "ciudad": "Tarariras",
+        "titulo": "Guitarras de verano",
+        "categoria": "Música",
+        "imagen": "musica",
+        "dia": 6,
+        "hora": 19,
+        "precio": 450,
+        "descripcion": "Guitarristas de distintos estilos comparten escenario y cierran con una rueda de canciones."
+    },
+    {
+        "ciudad": "Colonia Valdense",
+        "titulo": "Taller de grabado botánico",
+        "categoria": "Arte y cultura",
+        "imagen": "cultura",
+        "dia": 7,
+        "hora": 15,
+        "precio": 280,
+        "descripcion": "Creá una lámina con hojas del entorno y tintas al agua. Materiales incluidos."
+    },
+    {
+        "ciudad": "Carmelo",
+        "titulo": "Pedaleada familiar",
+        "categoria": "Deporte",
+        "imagen": "deportes",
+        "dia": 8,
+        "hora": 9,
+        "precio": 0,
+        "descripcion": "Circuito recreativo con paradas para descansar. Llevá casco, agua y tu bicicleta."
+    },
+    {
+        "ciudad": "Juan Lacaze",
+        "titulo": "Noche de videojuegos",
+        "categoria": "Juegos",
+        "imagen": "tecnologia",
+        "dia": 9,
+        "hora": 18,
+        "precio": 200,
+        "descripcion": "Desafíos por parejas y un espacio de juegos retro para todas las edades."
+    },
+    {
+        "ciudad": "Colonia del Sacramento",
+        "titulo": "Feria de sabores del barrio",
+        "categoria": "Gastronomía",
+        "imagen": "feria",
+        "dia": 10,
+        "hora": 17,
+        "precio": 0,
+        "descripcion": "Probá panes, quesos y conservas mientras escuchás historias de sus productores."
+    },
+    {
+        "ciudad": "Ombúes de Lavalle",
+        "titulo": "Fotografía al atardecer",
+        "categoria": "Naturaleza",
+        "imagen": "naturaleza",
+        "dia": 11,
+        "hora": 17,
+        "precio": 150,
+        "descripcion": "Salida para descubrir cómo cambia la luz del paisaje. Podés usar el celular."
+    },
+    {
+        "ciudad": "Conchillas",
+        "titulo": "Teatro de bolsillo",
+        "categoria": "Arte y cultura",
+        "imagen": "cultura",
+        "dia": 12,
+        "hora": 18,
+        "precio": 300,
+        "descripcion": "Tres obras breves de autores uruguayos y un intercambio con el elenco."
+    },
+    {
+        "ciudad": "Rosario",
+        "titulo": "Ritmos de la plaza",
+        "categoria": "Música",
+        "imagen": "musica",
+        "dia": 13,
+        "hora": 19,
+        "precio": 0,
+        "descripcion": "Encuentro abierto de percusión con una clase introductoria antes del espectáculo."
+    },
+    {
+        "ciudad": "Nueva Helvecia",
+        "titulo": "Laboratorio de ideas",
+        "categoria": "Tecnología",
+        "imagen": "tecnologia",
+        "dia": 14,
+        "hora": 14,
+        "precio": 0,
+        "descripcion": "Diseñá una aplicación para tu barrio y presentá el prototipo al final de la tarde."
+    },
+    {
+        "ciudad": "Juan Lacaze",
+        "titulo": "Carrera por la costa",
+        "categoria": "Deporte",
+        "imagen": "deportes",
+        "dia": 15,
+        "hora": 9,
+        "precio": 400,
+        "descripcion": "Dos distancias recreativas con zonas de hidratación y una llegada compartida."
+    },
+    {
+        "ciudad": "Nueva Palmira",
+        "titulo": "Mercado de libros usados",
+        "categoria": "Feria",
+        "imagen": "feria",
+        "dia": 17,
+        "hora": 11,
+        "precio": 0,
+        "descripcion": "Intercambio de novelas, historietas y cuentos infantiles con lecturas en vivo."
+    },
+    {
+        "ciudad": "Colonia del Sacramento",
+        "titulo": "Jazz junto al río",
+        "categoria": "Música",
+        "imagen": "musica",
+        "dia": 19,
+        "hora": 19,
+        "precio": 650,
+        "descripcion": "Un cuarteto de jazz y músicos invitados interpretan composiciones propias."
+    },
+    {
+        "ciudad": "Santa Ana",
+        "titulo": "Senderos de verano",
+        "categoria": "Naturaleza",
+        "imagen": "naturaleza",
+        "dia": 21,
+        "hora": 9,
+        "precio": 0,
+        "descripcion": "Recorrido interpretativo corto para conocer la flora y los ambientes costeros."
+    },
+    {
+        "ciudad": "Tarariras",
+        "titulo": "Diseñá tu primer videojuego",
+        "categoria": "Tecnología",
+        "imagen": "tecnologia",
+        "dia": 24,
+        "hora": 14,
+        "precio": 260,
+        "descripcion": "Taller para crear un personaje, sus movimientos y un primer nivel jugable."
+    },
+    {
+        "ciudad": "Juan Lacaze",
+        "titulo": "Encuentro de bandas",
+        "categoria": "Música",
+        "imagen": "musica",
+        "dia": -2,
+        "hora": 18,
+        "precio": 380,
+        "descripcion": "Bandas emergentes compartieron sus primeras canciones en un escenario abierto."
+    },
+    {
+        "ciudad": "Carmelo",
+        "titulo": "Festival de ilustración",
+        "categoria": "Arte y cultura",
+        "imagen": "cultura",
+        "dia": -4,
+        "hora": 15,
+        "precio": 0,
+        "descripcion": "Una tarde de dibujo colectivo, exposición de afiches y venta de fanzines."
+    },
+    {
+        "ciudad": "Rosario",
+        "titulo": "Copa de fútbol mixto",
+        "categoria": "Deporte",
+        "imagen": "deportes",
+        "dia": -6,
+        "hora": 14,
+        "precio": 160,
+        "descripcion": "Jornada de partidos amistosos con equipos de distintas localidades de Colonia."
+    },
+    {
+        "ciudad": "Colonia del Sacramento",
+        "titulo": "Cocinas de estación",
+        "categoria": "Gastronomía",
+        "imagen": "feria",
+        "dia": -9,
+        "hora": 12,
+        "precio": 320,
+        "descripcion": "Productores y cocineros prepararon un menú de estación para compartir en familia."
+    }
+]

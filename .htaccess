@@ -1,2 +1,7 @@
 AddDefaultCharset UTF-8
 Options -Indexes
+
+# Los recuerdos compartidos se entregan por la API, que comprueba la privacidad.
+<FilesMatch "(?i)^foto-[0-9a-f]{32}\.(jpg|png|webp)$">
+    Require all denied
+</FilesMatch>

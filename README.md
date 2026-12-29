@@ -1,6 +1,45 @@
 # iVento - Plataforma de Eventos Local
 
-Plataforma para descubrir y compartir eventos en Juan Lacaze, Uruguay.
+Plataforma para descubrir y compartir eventos en el departamento de Colonia, Uruguay.
+
+## Cómo empezar en XAMPP
+
+1. Guardá el proyecto en `htdocs/PHP/iVento` e iniciá Apache y MySQL.
+2. Solo para una instalación nueva, importá `database/database.sql` en phpMyAdmin.
+   Revisá la conexión local de `database/db.php`. No publiques credenciales.
+3. Para instalar o actualizar las funciones, ejecutá `php tools/actualizar-base.php`
+   desde la raíz con PHP 8.2. Hacé un respaldo antes de actualizar una base con datos.
+4. Abrí [iVento local](http://localhost/PHP/iVento/). Para el envío de correo
+   usá la plantilla `database/correo.ejemplo.php` y guardala como `correo.local.php`.
+
+## Cómo se organiza el proyecto
+
+Para seguir una petición, empezá por `index.php?ruta=eventos`. La entrada de la
+raíz carga `public/index.php` y mantiene las direcciones relativas en XAMPP y en el hosting.
+
+| Carpeta | Qué buscar |
+| --- | --- |
+| `public/` | Entrada del sitio, CSS compilado, JavaScript, imágenes y mapas |
+| `src/routes/` | Asociación entre direcciones y páginas |
+| `src/controllers/` | PageController para páginas y api.php para datos y acciones |
+| `src/models/` | Consultas SQL y reglas de cada función |
+| `src/views/` | Plantillas PHP y HTML |
+| `src/styles/` | Estilos que se editan antes de compilar Tailwind |
+| `includes/` | Navegación, pie, configuración y utilidades compartidas |
+| `database/` | Conexión, esquema y datos de demostración |
+| `assets/` | Originales y diseños anteriores que se conservan para el equipo |
+| `tools/` | Actualizaciones y herramientas de consola |
+| `tests/` | Pruebas y registro de comprobaciones anteriores |
+
+## Colaboradores de un evento
+
+Desde Mis publicaciones abrí el equipo de un evento. El titular o un administrador
+puede invitar a una cuenta existente y ajustar sus permisos. La invitación se
+responde desde Notificaciones. Cada permiso se comprueba en el servidor para ese
+evento. Al suspender o quitar a alguien pierde el acceso delegado.
+El historial registra las acciones nuevas. Para probarlo ejecutá
+`php tests/seguridad.php --publicaciones` en una instalación de desarrollo y
+`node tests/frontend.cjs` para comprobar el JavaScript.
 
 ## Responsive con Tailwind CSS CLI
 
@@ -24,7 +63,7 @@ El instalador descarga la versión fijada desde el repositorio oficial y comprue
 su SHA256. El ejecutable local `tools/tailwindcss.exe` se excluye de Git.
 El archivo compilado `public/css/tailwind.css` sí se incluye al publicar el sitio.
 
-- `src/tailwind.css`: entrada, fuentes de clases y puntos de corte.
+- `src/styles/tailwind.css`: entrada, fuentes de clases y puntos de corte.
 - `src/views/`: clases responsive en las vistas PHP, incluyendo el HTML generado
   por JavaScript en el mapa. Escribí siempre las clases completas.
 - `public/css/styles.css` y `admin.css`: colores, tipografía y estilos propios,
@@ -54,7 +93,7 @@ el panel de administración existentes.
 
 | Área | Funciones disponibles |
 | --- | --- |
-| Explorar | Mapa Leaflet, buscador, categorías, fechas, precios, distancia, orden, recorridos y cortes vigentes; enlaces de navegación externa. |
+| Explorar | Mapa vectorial, panel deslizable, eventos agrupados, filtros por fecha, precio, zona y distancia, recorridos y navegación al detalle. |
 | Organizar | Crear, editar, duplicar y cancelar; portada; cupos; invitaciones privadas; colaboradores; repetición semanal o mensual de cuatro fechas. |
 | Participar | Favoritos, listas compartibles, Voy/Me interesa, lista de espera, confirmación de asistencia por distancia y horario, comentarios, estrellas y galería. |
 | Comunidad | Perfil, intereses, seguimiento y bloqueo, publicaciones de personas seguidas, grupos por invitación, puntos e insignias. |
@@ -77,8 +116,135 @@ C:\xampp\php\php.exe tools\actualizar-base.php
 
 La actualización ejecuta `database/funciones_sociales.sql` y agrega las tablas
 nuevas sin borrar las originales. En esta instalación local ya se ejecutó.
-Abrir `http://localhost/PHP/Proyecto-SEO/index.php?ruta=mapa` con Apache y MySQL
+
+### Mis publicaciones
+
+Desde Mi espacio → Gestión, cada organizador o administrador ve sus publicaciones
+y colaboraciones. Los colaboradores acceden a las que tienen asignadas. Solo la
+persona que organiza y los administradores pueden modificar el equipo.
+Los indicadores filtran por estado. En Gestionar se pueden consultar asistentes,
+descargar el CSV y usar las acciones disponibles según los permisos.
+
+Borradores muestra cambios locales de la cuenta en el navegador actual.
+Podés iniciar varias publicaciones desde este panel y retomar cada una por separado.
+Para otra instalación, ejecutá `tools/actualizar-base.php` para crear
+`RechazoEvento`. Administración pide un motivo al rechazar y el organizador
+puede corregir la publicación y reenviarla a revisión.
+
+Probá los permisos y cambios de estado con `php tests/seguridad.php --publicaciones`.
+
+### Cupones y descuentos
+
+Desde Mis publicaciones → Gestionar, el detalle o las estadísticas de un
+evento, el organizador, sus colaboradores y Administración pueden crear,
+duplicar, editar y pausar cupones. Los vencimientos usan la hora de Uruguay.
+La duplicación genera un código nuevo y empieza con cero usos. El canje se
+registra al emitir una entrada de demostración y no genera cobros.
+
+Para actualizar una instalación existente, ejecutá `php tools/actualizar-cupones.php`
+o la actualización general. El historial guarda el código, el porcentaje y los
+importes de cada nuevo canje. Los usos previos se conservan en el contador y se
+identifican por separado en los informes porque no tienen un importe registrado.
+
+### Estadísticas de los eventos
+
+Desde Mis publicaciones → Gestionar → Estadísticas o el detalle del evento,
+el organizador, sus colaboradores y Administración pueden consultar los totales.
+Las visitas se cuentan una vez por sesión y día. Los guardados y las valoraciones
+reflejan el estado actual. La asistencia se calcula dividiendo las entradas
+validadas entre las emitidas. Las respuestas «Voy» se muestran por separado.
+
+El período de 7 días, 30 días o todo el historial se aplica a la actividad
+y a sus series en PDF y CSV, con fecha y hora de Uruguay. A partir de 91 días
+los gráficos diarios se agrupan por mes. El CSV conserva el detalle diario.
+Los informes omiten los datos de asistentes, comentarios, fotos y códigos de
+entradas. Los importes en UYU son de demostración.
+
+### Asistentes y control de acceso
+
+Desde Mis publicaciones → Gestionar → Asistentes y acceso o la ficha del evento,
+el organizador, los colaboradores asignados y Administración pueden consultar
+la lista, descargar el CSV y abrir Modo puerta. La lista reúne las respuestas
+«Voy», la espera y los titulares de entradas. El cupo reservado se calcula con
+entradas emitidas. El historial de ingresos usa la hora de validación de la
+entrada en Uruguay. La confirmación por ubicación se mantiene separada.
+
+La cámara necesita permiso y HTTPS o localhost. El lector usa jsQR 1.4.0
+(Apache 2.0, licencia en `public/assets/jsqr/LICENSE`) en un trabajador local.
+Los fotogramas quedan en el dispositivo. Para validar por cámara o con el
+código manual se necesita conexión al servidor. Una lectura válida consume
+la entrada. Pulsá «Escanear siguiente» para continuar. La pantalla puede
+mantenerse encendida si el navegador lo permite.
+
+Probá los permisos y la validación con `php tests/entradas.php` y los QR
+con `node tests/frontend.cjs`.
+
+### Moderación
+
+Administración → Comunidad → Reportes de la comunidad permite filtrar por
+estado, contenido y fechas de Uruguay. Los contadores respetan el tipo y
+las fechas elegidos. «Sin resolver» incluye los abiertos y los que están en revisión.
+
+Al actualizar otra instalación, ejecutá `tools/actualizar-base.php` para crear
+`RevisionReporte`. El historial comienza con las revisiones nuevas y se conserva
+mientras exista el reporte. Cada decisión requiere un motivo interno.
+Ocultar una foto o comentario cambia su visibilidad. Retirar un evento
+lo devuelve a aprobación pendiente. Cambiar el estado del reporte por sí
+solo no modifica la publicación.
+
+Para comprobar los permisos, las vistas previas y el historial en desarrollo,
+ejecutá `php tests/seguridad.php --moderacion`. La prueba crea datos temporales
+y los retira al terminar.
+Abrir `http://localhost/PHP/iVento/index.php?ruta=mapa` con Apache y MySQL
 encendidos. Las imágenes subidas se guardan en `public/img/eventos`.
+
+### Mapa de eventos
+
+El explorador, la ficha del evento, el formulario de creación y edición y el mapa administrativo
+utilizan MapLibre GL JS 5.24.2, distribuido con su licencia en
+`public/assets/maplibre`. Los estilos Dark y Positron se cargan desde
+[OpenFreeMap](https://openfreemap.org/) y se adaptan al tema de iVento en
+`public/js/mapa-base.js`. El navegador descarga la cartografía de la zona
+visible. El servicio público requiere conexión y no garantiza disponibilidad.
+Si falla el inicio del mapa vectorial o el navegador no admite WebGL, se
+utilizan Leaflet y las teselas de OpenStreetMap en las cuatro vistas.
+En la ficha, el mapa encuadra el evento y su recorrido. El botón del pin
+recupera ese encuadre y la rueda permite seguir leyendo la página.
+
+En `public/js/mapa.js` se gestionan los filtros, el panel móvil, los
+marcadores y el regreso desde la ficha. La aplicación maneja pares
+`[latitud, longitud]` y el adaptador los invierte para MapLibre.
+El explorador pide el GPS al usar los controles de proximidad. En el editor,
+«Usar mi ubicación» coloca un pin que queda en el borrador y, al confirmar,
+en la publicación. Las pruebas se ejecutan con `node tests/frontend.cjs` y
+`php tests/territorio.php`.
+
+Desde Capas del mapa se puede elegir «Ver todo Uruguay». El cliente y PHP
+comprueban el pin, los vértices y los cruces de cada tramo con el mismo
+anillo terrestre en `public/data/uruguay.geojson`. Es una referencia
+cartográfica, con posibles diferencias en costas, muelles e islas.
+La validación también se aplica al duplicar. Los registros previos se conservan.
+
+El contorno proviene de [geoBoundaries gbOpen URY-ADM0-38943091](https://www.geoboundaries.org/api/current/gbOpen/URY/ADM0/),
+OpenStreetMap y Wambacher, datos de 2017 redondeados a siete decimales.
+© [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright).
+La base geográfica derivada se distribuye bajo [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+Las etiquetas departamentales y parte de los centros de localidad provienen
+de [GeoNames](https://www.geonames.org/export/) bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+### Privacidad del perfil
+
+Al desplegar esta versión, ejecutá `tools/actualizar-base.php` para crear
+`PrivacidadPerfil`. La vista de visitante y el perfil público usan la misma
+respuesta filtrada. La ciudad y la cantidad de asistencias empiezan ocultas.
+Desactivar los seguimientos impide los nuevos y conserva los anteriores.
+
+Apache debe aplicar el `.htaccess` de la raíz. Bloquea la descarga directa
+de los archivos `foto-*.jpg`, `foto-*.png` y `foto-*.webp` de la galería.
+La API comprueba el acceso al evento y la privacidad antes de servir la foto.
+Las portadas de eventos y los avatares mantienen sus rutas habituales.
+Para comprobar el comportamiento con datos temporales, ejecutá
+`php tests/privacidad.php` en la instalación local con MariaDB.
 
 ### Dónde leer el código
 
@@ -87,7 +253,7 @@ encendidos. Las imágenes subidas se guardan en `public/img/eventos`.
 - `public/js/experiencia.js`: dibuja las pantallas y atiende botones y formularios.
 - `src/controllers/api.php`: recibe peticiones y comprueba sesión, permisos y CSRF.
 - `src/controllers/guardar-evento.php`: validaciones y guardado de publicaciones.
-- `includes/eventos.php`: consultas y funciones comunes.
+- `src/models/eventos.php`: consultas y funciones comunes.
 - `public/js/tema.js`: cambio de tema y cookie.
 
 ### Cookie de claro y oscuro
@@ -116,13 +282,13 @@ puede certificar que el GPS no haya sido simulado. Las teselas del mapa necesita
 Internet. El cupo de participación y las entradas se administran por separado;
 no equivalen a un sistema de venta con reservas de pago.
 
-El hosting incluye diez eventos de demostración en Juan Lacaze, identificados
-como “Demo”, con portadas ilustrativas y perfiles ficticios. La muestra reemplazó
-los cuatro eventos anteriores con autorización del usuario; las cuentas existentes
-se conservaron. Ver [datos y comprobaciones de la presentación](tests/presentacion-demo.md).
-El SQL de esa muestra no se ejecuta con la migración: importarlo reemplaza los eventos
-y requiere revisar antes la base de destino. Las fechas están fijadas para octubre
-y noviembre de 2026.
+La [muestra original](tests/presentacion-demo.md) corresponde a octubre de 2026.
+La nueva se define en `database/demo-colonia.json`. El comando `php tools/demo-colonia.php`
+genera SQL con 25 eventos ficticios de Equipo iVento · Demo y fechas relativas a Uruguay.
+No se conecta a la base. Importar el resultado **reemplaza los eventos y sus interacciones**.
+Usalo únicamente en la muestra con un respaldo verificado, las tablas actualizadas y
+los cuatro perfiles ficticios originales. El ensayo `php tests/verificar-demo.php` crea
+una base temporal y comprueba dos cargas seguidas y la conservación de las cuentas.
 
 ### Verificación local
 
@@ -155,17 +321,24 @@ los filtros; una segunda pulsación las restaura.
 
 ### Creación de publicaciones por pasos
 
-El creador y la edición usan tres pasos en `public/js/crear-evento.js`: el plan,
-fecha y acceso, y ubicación. Atrás conserva los datos; Siguiente valida el paso
-actual y Finalizar valida todo antes de enviar. La barra de acciones reemplaza
-la navegación inferior mientras se completa esta tarea. Las opciones avanzadas
-y la finalización son desplegables para reducir el desplazamiento.
+El creador y la edición usan tres pasos en `public/js/crear-evento.js`.
+El plan, la fecha y el acceso y la ubicación se pueden corregir desde el resumen.
+«Revisar» valida todos los pasos. El envío requiere confirmar en el resumen.
+La vista previa es lateral en PC y se abre desde la barra de acciones en móvil.
+La calle o referencia es opcional y se encuentra en «Agregar indicaciones».
+El lugar, la localidad y el pin siguen siendo obligatorios en el formulario.
 
-El mapa se amplía en un diálogo, acepta zoom con rueda, botones y gestos de
-Leaflet. El pin se coloca con un toque o se arrastra; latitud (Y) y longitud (X)
-se muestran como texto. El recorrido permite deshacer y limpiar puntos, con un
-límite de 300. El PNG original suministrado está en `public/img/ivento-pin.png`;
-se muestra a 72 px con el anclaje ajustado a la punta y sus márgenes transparentes.
+`public/js/borrador-evento.js` usa IndexedDB por cuenta y publicación.
+El borrador incluye la portada y el recorrido, se recupera en el mismo navegador
+y se elimina tras un guardado exitoso o al elegir «Descartar». La separación
+por cuenta no impide el acceso local a los datos del navegador en equipos compartidos.
+
+El mapa se inicializa al abrir el paso de ubicación. Se amplía en un diálogo
+y acepta zoom con rueda, botones y gestos. El pin se coloca con un toque o
+se arrastra. La latitud (Y) y la longitud (X) se muestran como texto.
+El recorrido permite deshacer y limpiar puntos, con un límite de 300.
+El PNG original está en `public/img/ivento-pin.png` y se muestra a 72 px
+con el anclaje ajustado a la punta y sus márgenes transparentes.
 
 PHP y JavaScript limitan las fechas a hoy–un año, con horario de Uruguay. La
 finalización debe ser igual o posterior al inicio y todas las repeticiones deben
@@ -176,9 +349,14 @@ duración. No se alteran automáticamente los eventos existentes.
 La ciudad se guarda en EventoExtra. Ejecutar `tools/actualizar-base.php` al
 trasladar el proyecto a otra instalación: agrega la columna sin borrar datos.
 
-`includes/ciudades.php` comparte 75 localidades entre perfil y creador, agrupando
+`includes/ciudades.php` ofrece al creador 75 localidades de Colonia, agrupando
 alias del [catálogo IDE por localidad](https://catalogodatos.gub.uy/dataset/ide-calles-por-localidad-y-departamento)
-(2020) y conservando las localidades ya ofrecidas en el perfil.
+(2020) y conservando las ciudades del perfil. `public/data/centros-colonia.json`
+reúne puntos orientativos del perfil, medianas de los ejes de calles de IDE
+y centros de GeoNames. Para Bonjour se usó una [referencia postal](https://codigopostalcp.com/uy/colonia/bonjour/).
+Para Costa de Rosario se tomó Rosario como referencia regional. Los centros
+de Tomás Bell y Rincón del Rey son aproximaciones postales. En estos cuatro
+casos se abre una vista más amplia y siempre se pide marcar el lugar exacto.
 `public/data/calles-juan-lacaze.json` contiene los 126 nombres únicos registrados
 para Juan Lacaze en [Ejes de vías de circulación de IDE](https://catalogodatos.gub.uy/dataset/ide-ejes-vias-circulacion/resource/30753553-53ea-41d8-bd5e-3fce387777d4),
 descargados el 16/10/2026. Datos abiertos de Uruguay, con atribución a IDE;
@@ -246,3 +424,7 @@ por usuarios, respaldos ZIP ni capturas locales de pruebas.
 El estado del despliegue y las verificaciones se registran en
 [tests/publicacion-hosting.md](tests/publicacion-hosting.md). Los datos reales de
 MySQL se respaldan aparte: un commit de GitHub no copia la base del hosting.
+
+## Cortes de calle
+
+En `includes/config.php`, `CORTES_PUBLICOS = false` deja la gestión de solicitudes existentes en `admin/cortes` exclusivamente para el rol Administrador. Los recorridos de eventos siguen activos. Cambiar a `true` y recargar reactiva el acceso municipal, las solicitudes y los cortes aprobados vigentes en el mapa. No requiere migraciones.

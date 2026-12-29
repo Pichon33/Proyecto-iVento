@@ -1,7 +1,8 @@
 <?php
 session_start();
-require_once dirname(__DIR__, 4) . '/includes/config.php';
+require_once dirname(__DIR__, 4) . '/src/models/eventos.php';
 exigirAdministracion();
+require_once dirname(__DIR__,4).'/src/models/territorio.php';
 
 
 $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT) ?: 0;
@@ -16,7 +17,7 @@ $stmtEvento->execute([$id]);
 $evento = $stmtEvento->fetch(PDO::FETCH_ASSOC);
 
 if (!$evento) {
-    header("Location: index.php?ruta=admin/eventos");
+    header('Location: index.php?ruta=admin/eventos'.filtrosAdmin('eventos'));
     exit();
 }
 
@@ -36,6 +37,7 @@ $limiteFecha=(new DateTimeImmutable('today'))->modify('+1 year')->format('Y-m-d'
 $minInicio=min($hoy,$evento['fecha']);
 $minFin=min($hoy,$evento['fecha_fin']?:$hoy);
 $error = '';
+$motivoRechazo=(string)consulta('SELECT motivo FROM RechazoEvento WHERE id_evento=?',[$id])->fetchColumn();
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $titulo = datoFormulario('titulo');
@@ -48,6 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $precio_uyu = str_replace(',', '.', datoFormulario('precio_uyu'));
     $edad_minima = filter_var(datoFormulario('edad_minima'), FILTER_VALIDATE_INT);
     $estado = datoFormulario('estado');
+    $motivoRechazo=datoFormulario('motivo_rechazo');
     $imagen = datoFormulario('imagen');
     $id_categoria = filter_var($_POST['id_categoria'] ?? null,FILTER_VALIDATE_INT) ?: 0;
     $id_ubicacion = filter_var($_POST['id_ubicacion'] ?? null,FILTER_VALIDATE_INT) ?: 0;
@@ -68,16 +71,16 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $error = 'Seleccioná una categoría y una ubicación existentes.';
     } elseif (!in_array($tipo_publicacion, ['Evento', 'Negocio'], true) || !in_array($estado, ['Pendiente', 'Aprobado', 'Rechazado'], true)) {
         $error = 'Seleccioná un tipo de publicación y un estado válidos.';
+    } elseif ($estado==='Rechazado' && ($motivoRechazo==='' || mb_strlen($motivoRechazo)>500)) {
+        $error='Explicá qué debe corregir el organizador en hasta 500 caracteres.';
     } elseif (!is_numeric($precio_uyu) || (float) $precio_uyu < 0 || (float)$precio_uyu > 99999999 || $edad_minima === false || $edad_minima < 0 || $edad_minima > 120) {
         $error = 'Revisá el precio y la edad mínima.';
     } elseif (($fecha_fin === null) !== ($hora_fin === null)) {
         $error = 'Completá la fecha y hora de finalización juntas, o dejá ambas vacías.';
     } elseif ($fecha_fin !== null && strtotime($fecha_fin . ' ' . $hora_fin) < strtotime($fecha . ' ' . $hora)) {
         $error = 'La finalización no puede ser anterior al inicio.';
-    } elseif (!is_numeric($latitud) || !is_numeric($longitud) || $latitud < -35.5 || $latitud > -30 || $longitud < -59 || $longitud > -53) {
+    } elseif (!is_numeric($latitud) || !is_numeric($longitud) || !dentroDeUruguay((float)$latitud,(float)$longitud)) {
         $error = 'Marcá una ubicación válida dentro de Uruguay.';
-    } elseif (($fecha_fin === null) !== ($hora_fin === null)) {
-        $error = 'Completá la fecha y la hora de finalización, o dejá ambos campos vacíos.';
     } else {
         try {
             $pdo->beginTransaction();
@@ -109,8 +112,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 $id
             ]);
 
+            if ($estado==='Rechazado') {
+                consulta('INSERT INTO RechazoEvento(id_evento,motivo) VALUES(?,?) ON DUPLICATE KEY UPDATE motivo=VALUES(motivo)',[$id,$motivoRechazo]);
+            } else {
+                consulta('DELETE FROM RechazoEvento WHERE id_evento=?',[$id]);
+            }
+            avisarEdicionEvento($evento,false);
             $pdo->commit();
-            header("Location: index.php?ruta=admin/eventos");
+            header('Location: index.php?ruta=admin/eventos'.filtrosAdmin('eventos'));
             exit();
         } catch (PDOException $e) {
             $pdo->rollBack();
@@ -126,22 +135,22 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <meta name="robots" content="noindex, nofollow">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Editar Evento</title>
-    <link rel="stylesheet" href="public/css/admin.css">
+    <?= pestanaHtml('Editar evento') ?>
+    <link rel="stylesheet" href="public/css/admin.css?v=<?= filemtime(dirname(__DIR__,4).'/public/css/admin.css') ?>">
     <link rel="stylesheet" href="public/css/tailwind.css?v=<?= filemtime(dirname(__DIR__,4).'/public/css/tailwind.css') ?>">
     <link rel="stylesheet" href="public/assets/map/leaflet.css">
+    <link rel="stylesheet" href="public/assets/maplibre/maplibre-gl.css">
     <script src="public/js/tema.js?v=<?= filemtime(dirname(__DIR__,4).'/public/js/tema.js') ?>"></script>
 </head>
-<body class="admin-page max-md:py-7 max-md:px-4">
+<body class="admin-page">
+<?php require dirname(__DIR__).'/navegacion.php'; ?>
 
-<a class="volver-admin" href="index.php?ruta=admin/eventos"><?= iconoSvg('volver') ?> Volver a eventos</a>
+<a class="volver-admin" href="index.php?ruta=admin/eventos<?= htmlspecialchars(filtrosAdmin('eventos'), ENT_QUOTES, 'UTF-8') ?>"><?= iconoSvg('volver') ?> Volver a eventos</a>
 
 <h1>Editar evento</h1>
 <p>Revisá sus datos y elegí la ubicación exacta desde el mapa.</p>
 
-<?php if ($error !== ''): ?>
-    <p class="nota-admin"><?= htmlspecialchars($error) ?></p>
-<?php endif; ?>
+<?php mostrarErrorFormulario($error); ?>
 
 <form method="POST" class="formulario-admin">
     <?= campoCsrf() ?>
@@ -197,12 +206,29 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         <div class="campo-admin">
             <label for="estado">Estado</label>
             <select id="estado" name="estado" required>
-                <option value="Pendiente" <?= $evento['estado'] === 'Pendiente' ? 'selected' : '' ?>>Pendiente</option>
-                <option value="Aprobado" <?= $evento['estado'] === 'Aprobado' ? 'selected' : '' ?>>Aprobado</option>
-                <option value="Rechazado" <?= $evento['estado'] === 'Rechazado' ? 'selected' : '' ?>>Rechazado</option>
+                <option value="Pendiente" <?= ($estado ?? $evento['estado']) === 'Pendiente' ? 'selected' : '' ?>>Pendiente</option>
+                <option value="Aprobado" <?= ($estado ?? $evento['estado']) === 'Aprobado' ? 'selected' : '' ?>>Aprobado</option>
+                <option value="Rechazado" <?= ($estado ?? $evento['estado']) === 'Rechazado' ? 'selected' : '' ?>>Rechazado</option>
             </select>
         </div>
 
+        <div id="campo-rechazo" class="campo-admin campo-admin-completo">
+            <label for="motivo-rechazo">Motivo del rechazo</label>
+            <textarea id="motivo-rechazo" name="motivo_rechazo" rows="3" maxlength="500" placeholder="Indicá qué debe corregirse antes de volver a enviar la publicación."><?= h($motivoRechazo) ?></textarea>
+            <p class="nota-admin">Lo verán el organizador y sus colaboradores en Mis publicaciones.</p>
+        </div>
+        <script>
+        (() => {
+            const estado=document.getElementById('estado');
+            function actualizarMotivo() {
+                const rechazo=estado.value==='Rechazado';
+                document.getElementById('campo-rechazo').style.display=rechazo?'':'none';
+                document.getElementById('motivo-rechazo').required=rechazo;
+            }
+            estado.addEventListener('change',actualizarMotivo);
+            actualizarMotivo();
+        })();
+        </script>
         <div class="campo-admin">
             <label for="imagen">Imagen o banner</label>
             <input id="imagen" type="text" name="imagen" value="<?= htmlspecialchars($evento['imagen'] ?? '') ?>">
@@ -237,7 +263,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
             <input id="latitud" type="hidden" name="latitud" value="<?= htmlspecialchars($evento['latitud']) ?>">
             <input id="longitud" type="hidden" name="longitud" value="<?= htmlspecialchars($evento['longitud']) ?>">
-            <div id="mapa-admin" class="mapa-admin max-md:h-80"></div><p id="coordenadas-info" class="nota-admin text-xs" aria-live="polite"></p>
+            <div id="mapa-admin" class="mapa-admin iv-map-local max-md:h-80">
+                <div class="iv-map-canvas"></div>
+                <div class="iv-map-tools">
+                    <?php foreach (['centrar'=>['Volver a la ubicación','pin'],'mas'=>['Acercar','mas'],'menos'=>['Alejar',null]] as $accion=>[$nombre,$ico]): ?>
+                        <button type="button" class="iv-map-control" id="mapa-admin-<?= $accion ?>" aria-label="<?= $nombre ?>" title="<?= $nombre ?>"><?= $ico?iconoSvg($ico):'−' ?></button>
+                    <?php endforeach; ?>
+                </div>
+            </div><p id="coordenadas-info" class="nota-admin text-xs" aria-live="polite"></p>
         </div>
     </div>
 
@@ -245,87 +278,50 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 </form>
 
 <script src="public/assets/map/leaflet.js"></script>
+<script src="public/assets/maplibre/maplibre-gl.js"></script>
+<script src="public/js/territorio.js?v=<?= filemtime(dirname(__DIR__,4).'/public/js/territorio.js') ?>"></script>
+<script src="public/js/mapa-base.js?v=<?= filemtime(dirname(__DIR__,4).'/public/js/mapa-base.js') ?>"></script>
 <script>
     const ubicaciones = <?= json_encode($ubicaciones, JSON_UNESCAPED_UNICODE) ?>;
     const selectorUbicacion = document.getElementById('id_ubicacion');
     const campoLatitud = document.getElementById('latitud');
     const campoLongitud = document.getElementById('longitud');
-    const limiteUruguay = L.latLngBounds([[-35.5, -59.0], [-30.0, -53.0]]);
+    document.getElementById('mapa-admin').insertAdjacentHTML('beforeend',creditosMapa);
 
-    const mapa = L.map('mapa-admin', {
-        maxBounds: limiteUruguay,
-        maxBoundsViscosity: 1.0,
-        minZoom: 7,
-        maxZoom: 19,
-        worldCopyJump: false
-    }).setView([-34.43105, -57.43541], 9);
-
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap',
-        maxZoom: 19,
-        noWrap: true
-    }).addTo(mapa);
-
-    const iconoIvento = L.icon({
-        iconUrl: 'public/img/ivento-pin.png',
-        iconSize: [72, 72],
-        iconAnchor: [36, 64],
-        popupAnchor: [0, -58]
-    });
-
-    let marcador = null;
-
-    function actualizarMarcador(centrarMapa) {
-        const latitud = parseFloat(campoLatitud.value);
-        const longitud = parseFloat(campoLongitud.value);
-
-        if (Number.isNaN(latitud) || Number.isNaN(longitud)) {
-            return;
+    const info=document.getElementById('coordenadas-info');
+    const centro=[-34.435,-57.43541];
+    cargarUruguay().then(()=>{
+        let base,marcador;
+        const leer=()=>[parseFloat(campoLatitud.value),parseFloat(campoLongitud.value)];
+        function elegir(p,centrar=false) {
+            if (!dentroDeUruguay(p)) {
+                info.textContent='Elegí un lugar dentro de Uruguay.';
+                if (marcador) marcador.ubicar(leer());
+                return;
+            }
+            campoLatitud.value=p[0].toFixed(7);
+            campoLongitud.value=p[1].toFixed(7);
+            info.textContent='Latitud (Y): '+p[0].toFixed(6)+' · Longitud (X): '+p[1].toFixed(6);
+            if (marcador) marcador.ubicar(p);
+            else marcador=base.pinMovil(p,elegir);
+            if (centrar) base.ver(p,15);
         }
-
-        document.getElementById('coordenadas-info').textContent = 'Latitud (Y): '+latitud.toFixed(6)+' · Longitud (X): '+longitud.toFixed(6);
-        const punto = [latitud, longitud];
-
-        if (marcador) {
-            marcador.setLatLng(punto);
-        } else {
-            marcador = L.marker(punto, { icon: iconoIvento }).addTo(mapa);
-        }
-
-        if (centrarMapa) {
-            mapa.setView(punto, 15);
-        }
-    }
-
-    function cargarCoordenadasUbicacion() {
-        const ubicacion = ubicaciones.find(function (item) {
-            return String(item.id_ubicacion) === selectorUbicacion.value;
+        mapaIncrustado('mapa-admin',dentroDeUruguay(leer())?leer():centro,15,motor=>{
+            base=motor;
+            marcador=null;
+            elegir(leer());
+            base.clic(elegir);
+            return ()=>base.ver(dentroDeUruguay(leer())?leer():centro,15);
+        },true);
+        selectorUbicacion.addEventListener('change',()=>{
+            const u=ubicaciones.find(item=>String(item.id_ubicacion)===selectorUbicacion.value);
+            if (!u)return;
+            marcador?.quitar();
+            marcador=null;
+            campoLatitud.value=campoLongitud.value='';
+            elegir([Number(u.latitud),Number(u.longitud)],true);
         });
-
-        if (!ubicacion) {
-            return;
-        }
-
-        campoLatitud.value = Number(ubicacion.latitud).toFixed(6);
-        campoLongitud.value = Number(ubicacion.longitud).toFixed(6);
-        actualizarMarcador(true);
-    }
-
-    mapa.on('click', function (eventoMapa) {
-        campoLatitud.value = eventoMapa.latlng.lat.toFixed(6);
-        campoLongitud.value = eventoMapa.latlng.lng.toFixed(6);
-        actualizarMarcador(false);
-    });
-
-    selectorUbicacion.addEventListener('change', cargarCoordenadasUbicacion);
-    campoLatitud.addEventListener('change', function () {
-        actualizarMarcador(true);
-    });
-    campoLongitud.addEventListener('change', function () {
-        actualizarMarcador(true);
-    });
-
-    actualizarMarcador(true);
+    }).catch(()=>{info.textContent='No pudimos abrir el mapa de Uruguay. Recargá la página.';});
 </script>
 
 </body>

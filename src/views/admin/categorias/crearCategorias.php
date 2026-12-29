@@ -13,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $stmt=$pdo->prepare('INSERT INTO Categoria(nombre,tipo) VALUES(?,?)');
             $stmt->execute([$nombre,$tipo]);
-            header('Location: index.php?ruta=admin/categorias',true,303); exit;
+            header('Location: index.php?ruta=admin/categorias'.filtrosAdmin('categorias'), true, 303); exit;
         } catch (PDOException $e) { $error='No se pudieron guardar los datos. Revisalos e intentá nuevamente.'; }
     }
 }
@@ -25,13 +25,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <meta charset="UTF-8">
-    <title>Crear Categoría</title>
+    <?= pestanaHtml('Crear categoría') ?>
     <link rel="stylesheet" href="public/css/admin.css">
     <link rel="stylesheet" href="public/css/tailwind.css?v=<?= filemtime(dirname(__DIR__,4).'/public/css/tailwind.css') ?>">
     <script src="public/js/tema.js?v=<?= filemtime(dirname(__DIR__,4).'/public/js/tema.js') ?>"></script>
 </head>
-<body class="admin-page max-md:py-7 max-md:px-4">
+<body class="admin-page">
+<?php require dirname(__DIR__).'/navegacion.php'; ?>
 
+<a class="volver-admin" href="index.php?ruta=admin/categorias<?= htmlspecialchars(filtrosAdmin('categorias'), ENT_QUOTES, 'UTF-8') ?>"><?= iconoSvg('volver') ?> Volver a categorías</a>
 <h1>Nueva Categoría</h1>
 <?php mostrarErrorFormulario($error); ?>
 
@@ -55,7 +57,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 </form>
 
-<a href="index.php?ruta=admin/categorias">Volver a categorias</a>
 
 </body>
 </html>

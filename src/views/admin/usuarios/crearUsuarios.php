@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $stmt = $pdo->prepare('INSERT INTO Usuario (username,email,password,rol) VALUES (?,?,?,?)');
             $stmt->execute([$username,$email,password_hash($contrasena,PASSWORD_DEFAULT),$rol]);
-            header('Location: index.php?ruta=admin/usuarios', true, 303); exit;
+            header('Location: index.php?ruta=admin/usuarios'.filtrosAdmin('usuarios'), true, 303); exit;
         } catch (PDOException $e) {
             $error = ($e->errorInfo[1] ?? 0) === 1062 ? 'Ese correo ya está registrado.' : 'No se pudo crear el usuario.';
         }
@@ -34,13 +34,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <meta charset="UTF-8">
-    <title>Crear Usuario</title>
+    <?= pestanaHtml('Crear usuario') ?>
     <link rel="stylesheet" href="public/css/admin.css">
     <link rel="stylesheet" href="public/css/tailwind.css?v=<?= filemtime(dirname(__DIR__,4).'/public/css/tailwind.css') ?>">
     <script src="public/js/tema.js?v=<?= filemtime(dirname(__DIR__,4).'/public/js/tema.js') ?>"></script>
 </head>
-<body class="admin-page max-md:py-7 max-md:px-4">
+<body class="admin-page">
+<?php require dirname(__DIR__).'/navegacion.php'; ?>
 
+<a class="volver-admin" href="index.php?ruta=admin/usuarios<?= htmlspecialchars(filtrosAdmin('usuarios'), ENT_QUOTES, 'UTF-8') ?>"><?= iconoSvg('volver') ?> Volver a usuarios</a>
 <h1>Nuevo Usuario</h1>
 <?php mostrarErrorFormulario($error); ?>
 
@@ -66,8 +68,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <button type="submit">Guardar</button>
 </form>
 
-<br>
-<a href="index.php?ruta=admin/usuarios">Volver a usuarios</a>
 
 </body>
 </html>

@@ -1,0 +1,284 @@
+@layer components {
+    .iv-home {
+        @apply min-w-0 pb-8 sm:pb-12;
+    }
+    .iv-home [hidden] {
+        display: none !important;
+    }
+    .iv-home-hero {
+        @apply grid min-w-0 items-center gap-5 md:gap-7 lg:grid-cols-[.93fr_1.07fr] lg:gap-10 lg:py-4 xl:gap-14;
+    }
+    .iv-home-hero > section {
+        @apply min-w-0;
+    }
+    .iv-home-location {
+        @apply flex items-center gap-2;
+    }
+    .iv-home-location label {
+        @apply relative inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-800 focus-within:ring-2 focus-within:ring-violet-500 dark:border-violet-400/25 dark:bg-iv-action/15 dark:text-iv-accent;
+    }
+    .iv-home-location select {
+        @apply absolute inset-0 size-full cursor-pointer opacity-0;
+    }
+    .iv-home-hero h1 {
+        @apply my-4 text-[clamp(1.85rem,8vw,2.5rem)] font-bold leading-[1.1] tracking-tight text-slate-900 sm:mb-6 sm:text-5xl lg:text-[clamp(2.35rem,3.7vw,3.25rem)] dark:text-iv-text;
+    }
+    .iv-home-hero h1 span {
+        @apply block text-violet-700 dark:text-iv-accent;
+        text-wrap: balance;
+    }
+    .iv-home-search {
+        @apply flex min-w-0 items-center gap-2 rounded-2xl border border-slate-300 bg-white p-1.5 pl-4 shadow-xs transition focus-within:border-violet-500 focus-within:ring-4 focus-within:ring-violet-500/10 dark:border-iv-line dark:bg-iv-surface;
+    }
+    .iv-home-search > svg {
+        @apply shrink-0 text-violet-600 dark:text-iv-accent;
+    }
+    .iv-home-search input[type='search'] {
+        @apply min-w-0 flex-1 border-0 bg-transparent px-0 text-base text-slate-900 outline-none placeholder:text-slate-500 dark:text-iv-text dark:placeholder:text-iv-muted;
+    }
+    .iv-home-search .iv-btn {
+        @apply size-11 shrink-0 p-0;
+    }
+    .iv-home-links,
+    .iv-home-actions {
+        @apply mt-3 flex flex-wrap items-center gap-2;
+    }
+    .iv-home-links > a {
+        @apply max-sm:grow max-sm:px-2;
+    }
+    .iv-home-quick {
+        @apply mt-3 flex flex-wrap gap-1.5 sm:mt-5 sm:gap-2;
+    }
+    .iv-home-quick a {
+        @apply inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 no-underline transition-colors hover:border-violet-400 hover:bg-violet-50 focus-visible:-outline-offset-2 dark:border-iv-line dark:bg-iv-surface dark:text-iv-text dark:hover:border-iv-accent dark:hover:bg-iv-raised;
+    }
+    .iv-home-quick svg {
+        @apply text-violet-600 dark:text-iv-accent;
+    }
+    .iv-home #destacados {
+        @apply m-0 min-w-0 self-stretch rounded-2xl shadow-sm sm:rounded-3xl;
+    }
+    .iv-home .iv-feature-track {
+        @apply h-full;
+    }
+    .iv-home .iv-feature-slide {
+        @apply min-h-64 sm:min-h-80 lg:min-h-[340px];
+    }
+    .iv-home .iv-feature-slide::before {
+        background:
+            linear-gradient(0deg, #070619ec 0%, #09051b93 54%, #06061608 95%),
+            linear-gradient(100deg, #0c092650, transparent);
+    }
+    .iv-home .iv-feature-copy {
+        @apply px-4 py-4 sm:px-7 sm:py-6;
+    }
+    .iv-home .iv-feature-label {
+        @apply min-h-9 max-w-[calc(100%-50px)] gap-2;
+    }
+    .iv-home .iv-feature-label svg {
+        @apply fill-amber-300 text-amber-300;
+    }
+    .iv-home .iv-feature-copy h2 {
+        @apply max-w-full text-2xl sm:text-3xl;
+    }
+    .iv-home .iv-feature-copy .iv-feature-label + div {
+        @apply mt-5 text-white;
+    }
+    .iv-home .iv-feature-cta {
+        @apply mt-4;
+    }
+    .iv-home .iv-feature-arrows {
+        @apply right-4 bottom-4 gap-0 sm:right-7 sm:bottom-6;
+    }
+    .iv-home .iv-feature-item .iv-heart {
+        @apply top-3 right-3 size-11 bg-slate-950/60 hover:bg-violet-700 sm:top-5 sm:right-6;
+    }
+    .iv-home .iv-feature-item .iv-heart[aria-pressed='true'] {
+        @apply bg-violet-600;
+    }
+    .iv-home .iv-feature-item .iv-heart[aria-pressed='true'] svg {
+        fill: currentColor;
+    }
+    .iv-home-section {
+        @apply mt-7 min-w-0 scroll-mt-5 sm:mt-9;
+    }
+    .iv-home-section > header {
+        @apply mb-3 flex items-center justify-between gap-2 sm:mb-4;
+    }
+    .iv-home-section h2,
+    .iv-home-welcome h2 {
+        @apply m-0 text-xl font-bold leading-tight tracking-tight sm:text-2xl;
+    }
+    .iv-home-section > header .iv-sec-link {
+        @apply min-h-10 shrink-0 justify-end text-xs sm:text-sm;
+    }
+    #mas-categorias[aria-expanded='true'] svg {
+        @apply -rotate-90;
+    }
+    .iv-home-categories {
+        @apply grid grid-cols-3 gap-2 sm:gap-3 md:grid-cols-6;
+    }
+    .iv-home-categories a {
+        --tono: #7843d8;
+        @apply flex min-h-24 min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-1.5 py-3 text-center text-xs text-inherit no-underline shadow-xs transition hover:border-violet-400 motion-safe:hover:-translate-y-0.5 sm:min-h-28 sm:px-2 sm:text-sm dark:border-iv-line dark:bg-iv-surface dark:hover:border-iv-accent;
+    }
+    .iv-home-categories strong {
+        @apply font-semibold leading-tight;
+        overflow-wrap: anywhere;
+        text-wrap: balance;
+    }
+    .iv-home-categories a[data-icono='tienda'] {
+        --tono: #c46309;
+    }
+    .iv-home-categories a[data-icono='gastronomia'] {
+        --tono: #ce4422;
+    }
+    .iv-home-categories a[data-icono='deporte'] {
+        --tono: #088967;
+    }
+    .iv-home-categories a[data-icono='juego'] {
+        --tono: #107ec5;
+    }
+    .iv-home-categories a[data-icono='cultura'] {
+        --tono: #cf3976;
+    }
+    .iv-home-categories a[data-icono='estrella'] {
+        --tono: #a16a04;
+    }
+    .iv-home-categories a[data-icono='comunidad'] {
+        --tono: #3265c1;
+    }
+    .iv-home-categories a[data-icono='corazon'] {
+        --tono: #07888e;
+    }
+    .iv-home-categories a > span {
+        @apply grid size-10 place-items-center rounded-xl sm:size-12 sm:rounded-2xl;
+        background: color-mix(in srgb, var(--tono) 11%, transparent);
+        color: var(--tono);
+    }
+    [data-tema='oscuro'] .iv-home-categories a > span {
+        background: color-mix(in srgb, var(--tono) 22%, transparent);
+        color: color-mix(in srgb, var(--tono) 54%, white);
+    }
+    .iv-home-near {
+        @apply grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3;
+    }
+    .iv-home-note {
+        @apply mt-4 flex items-center gap-2 rounded-xl bg-violet-50 p-3 text-sm text-violet-900 dark:bg-iv-action/15 dark:text-iv-accent;
+    }
+    .iv-home-pair {
+        @apply grid gap-4 md:grid-cols-2;
+    }
+    .iv-home-pair > :only-child {
+        @apply col-span-full;
+    }
+    .iv-home-bruno,
+    .iv-home-welcome {
+        @apply flex min-w-0 items-center justify-between gap-2 overflow-hidden rounded-2xl border border-violet-200 bg-white p-4 shadow-xs sm:p-6 dark:border-violet-400/25 dark:bg-iv-surface;
+        background-image:
+            radial-gradient(ellipse at 90% 93%, #7447ea2e, transparent 62%),
+            linear-gradient(115deg, #2797ed0d, transparent);
+    }
+    .iv-home-bruno > div,
+    .iv-home-welcome > div {
+        @apply min-w-0;
+    }
+    .iv-home-bruno h2 {
+        @apply line-clamp-2 break-words;
+    }
+    .iv-home-bruno .iv-kicker {
+        @apply mb-3 flex items-center gap-1.5 text-[11px] tracking-wide;
+    }
+    .iv-home-bruno p,
+    .iv-home-account p,
+    .iv-home-info p {
+        @apply my-2 text-sm leading-relaxed text-slate-600 dark:text-iv-muted;
+    }
+    .iv-home-bruno .iv-sec-link {
+        @apply mt-1 min-h-10;
+    }
+    .iv-home-bruno img,
+    .iv-home-welcome img {
+        @apply h-auto w-[29%] max-w-40 shrink-0 object-contain;
+    }
+    .iv-home-account {
+        @apply flex flex-col justify-center p-4 sm:p-6;
+    }
+    .iv-home-account h2 {
+        @apply mb-1 flex items-center gap-2;
+    }
+    .iv-home-account h2 svg {
+        @apply size-5 shrink-0 text-violet-600 dark:text-iv-accent;
+    }
+    .iv-home-account .iv-saved-link {
+        @apply px-0;
+    }
+    .iv-home-account .iv-saved-link > span {
+        @apply shrink-0 text-xs text-violet-700 dark:text-iv-accent;
+    }
+    .iv-home-account .iv-saved-link strong {
+        @apply mr-auto ml-1 text-sm;
+    }
+    .iv-home-actions a {
+        @apply px-3 max-sm:grow;
+    }
+    .iv-home-info {
+        @apply rounded-2xl border border-slate-200 bg-white px-4 shadow-xs sm:px-5 dark:border-iv-line dark:bg-iv-surface;
+    }
+    .iv-home-info details {
+        @apply scroll-mt-4;
+    }
+    .iv-home-info details + details {
+        @apply border-t border-slate-200 dark:border-iv-line;
+    }
+    .iv-home-info summary {
+        @apply flex min-h-14 cursor-pointer list-none items-center gap-3 text-sm font-semibold;
+    }
+    .iv-home-info summary::-webkit-details-marker {
+        display: none;
+    }
+    .iv-home-info svg {
+        @apply size-5 shrink-0 text-violet-600 dark:text-iv-accent;
+    }
+    .iv-home-info summary svg:last-child {
+        @apply ml-auto size-4 rotate-90 transition-transform motion-reduce:transition-none;
+    }
+    .iv-home-info details[open] summary svg:last-child {
+        @apply -rotate-90;
+    }
+    .iv-home-info p {
+        @apply mt-0 mb-4 max-w-3xl break-words sm:ml-8;
+    }
+    @media (width < 520px) {
+        .iv-home-quick {
+            @apply grid grid-cols-6;
+        }
+        .iv-home-quick a {
+            @apply col-span-2 min-h-11 justify-center gap-1 px-0;
+        }
+        .iv-home-quick a:nth-last-child(-n + 2) {
+            @apply col-span-3;
+        }
+    }
+    @media (width < 380px) {
+        .iv-home-quick a {
+            @apply text-[11px];
+        }
+        .iv-home .iv-feature-cta {
+            @apply px-3;
+        }
+        .iv-home .iv-feature-arrows {
+            @apply right-2;
+        }
+        .iv-home .iv-feature-label {
+            @apply px-2 text-[11px];
+        }
+        .iv-home-actions a,
+        .iv-home-links a {
+            @apply gap-1 px-2 text-xs;
+        }
+        .iv-home-categories a {
+            @apply text-[11px];
+        }
+    }
+}

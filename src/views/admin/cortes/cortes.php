@@ -1,7 +1,7 @@
 <?php
 session_start();
 require_once dirname(__DIR__, 4) . '/includes/config.php';
-exigirAdministracion(true);
+exigirAdministracion(CORTES_PUBLICOS);
 
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -33,12 +33,13 @@ $cortes = $consulta->fetchAll(PDO::FETCH_ASSOC);
     <meta name="robots" content="noindex, nofollow">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cortes de calle | iVento</title>
+    <?= pestanaHtml('Cortes') ?>
     <link rel="stylesheet" href="public/css/admin.css">
     <link rel="stylesheet" href="public/css/tailwind.css?v=<?= filemtime(dirname(__DIR__,4).'/public/css/tailwind.css') ?>">
     <script src="public/js/tema.js?v=<?= filemtime(dirname(__DIR__,4).'/public/js/tema.js') ?>"></script>
 </head>
-<body class="admin-page max-md:py-7 max-md:px-4">
+<body class="admin-page">
+<?php require dirname(__DIR__).'/navegacion.php'; ?>
     <main class="listado-admin">
         <?php if ($_SESSION['rol'] === 'Administrador'): ?>
             <a class="volver-admin" href="index.php?ruta=admin"><?= iconoSvg('volver') ?> Volver al panel</a>
@@ -50,7 +51,9 @@ $cortes = $consulta->fetchAll(PDO::FETCH_ASSOC);
             <div>
                 <span class="etiqueta-admin">Gestión municipal</span>
                 <h1>Cortes de calle</h1>
-                <p>Solo las solicitudes aprobadas se muestran en el mapa público.</p>
+                <p><?= CORTES_PUBLICOS
+                    ? 'Solo las solicitudes aprobadas se muestran en el mapa público.'
+                    : 'Las solicitudes nuevas y la publicación en el mapa están en pausa. Podés revisar y resolver las solicitudes existentes.' ?></p>
             </div>
         </header>
 
@@ -74,15 +77,18 @@ $cortes = $consulta->fetchAll(PDO::FETCH_ASSOC);
                         </tr>
                     </thead>
                     <tbody>
+                        <?php if (!$cortes): ?>
+                            <tr><td colspan="7">No hay registros para mostrar.</td></tr>
+                        <?php endif; ?>
                         <?php foreach ($cortes as $corte): ?>
                             <tr>
-                                <td><?= htmlspecialchars($corte['evento'] ?? 'Evento eliminado') ?></td>
-                                <td><?= htmlspecialchars($corte['username']) ?></td>
-                                <td><?= htmlspecialchars($corte['ciudad']) ?></td>
-                                <td><?= htmlspecialchars($corte['fecha_inicio']) ?><br><?= htmlspecialchars($corte['fecha_fin']) ?></td>
-                                <td><?= htmlspecialchars($corte['descripcion']) ?></td>
-                                <td><span class="estado-listado"><?= htmlspecialchars($corte['estado']) ?></span></td>
-                                <td>
+                                <td data-label="Evento"><?= htmlspecialchars($corte['evento'] ?? 'Evento eliminado') ?></td>
+                                <td data-label="Solicitante"><?= htmlspecialchars($corte['username']) ?></td>
+                                <td data-label="Ciudad"><?= htmlspecialchars($corte['ciudad']) ?></td>
+                                <td data-label="Horario"><span><?= htmlspecialchars($corte['fecha_inicio']) ?><br><?= htmlspecialchars($corte['fecha_fin']) ?></span></td>
+                                <td data-label="Descripción"><?= htmlspecialchars($corte['descripcion']) ?></td>
+                                <td data-label="Estado"><span class="estado-listado"><?= htmlspecialchars($corte['estado']) ?></span></td>
+                                <td data-label="Acción">
                                     <?php if ($corte['estado'] === 'Pendiente'): ?>
                                         <form class="accion-formulario" method="POST">
     <?= campoCsrf() ?>

@@ -20,9 +20,9 @@ echo Tailwind CSS CLI 4.3.3 instalado y verificado.
 exit /b 0
 
 :build
-"tools\tailwindcss.exe" -i "src\tailwind.css" -o "public\css\tailwind.css" --minify
+"tools\tailwindcss.exe" -i "src\styles\tailwind.css" -o "public\css\tailwind.css" --minify
 exit /b %errorlevel%
 
 :watch
-"tools\tailwindcss.exe" -i "src\tailwind.css" -o "public\css\tailwind.css" --watch
+"tools\tailwindcss.exe" -i "src\styles\tailwind.css" -o "public\css\tailwind.css" --watch
 exit /b %errorlevel%

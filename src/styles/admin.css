@@ -1,0 +1,266 @@
+/* Barra y tarjetas compartidas por Mi espacio y Administración. */
+@layer components {
+    .iv-espacio {
+        @apply px-4 pt-2 pb-8 md:px-6 md:pt-[18px];
+    }
+    .iv-panel-city {
+        @apply ml-auto inline-flex max-w-40 min-w-0 items-center gap-1 rounded-full bg-violet-100 px-2 py-1.5 text-center text-xs leading-tight text-balance text-violet-800 dark:bg-iv-raised dark:text-iv-text;
+    }
+    .iv-espacio .iv-admin-intro .iv-btn {
+        @apply shrink-0;
+    }
+    @media (width < 1160px) {
+        .iv-espacio .iv-admin-bar:has(.iv-panel-city) .iv-admin-account summary {
+            @apply size-11 justify-center;
+        }
+        .iv-espacio .iv-admin-bar:has(.iv-panel-city) .iv-admin-account summary :is(span, svg:last-child) {
+            @apply hidden;
+        }
+    }
+    @media (width < 410px) {
+        .iv-espacio .iv-admin-bar:has(.iv-panel-city) {
+            @apply -mx-2 gap-0.5;
+        }
+        .iv-espacio .iv-admin-bar:has(.iv-panel-city) .iv-logo-tematico {
+            @apply w-[25vw];
+        }
+        .iv-espacio .iv-panel-city {
+            @apply px-1.5 text-[11px];
+        }
+    }
+    .admin-page {
+        @apply max-md:px-4 max-md:pt-2;
+    }
+    .iv-admin-bar,
+    .iv-dashboard {
+        @apply mx-auto max-w-[1280px];
+    }
+    .iv-admin-bar {
+        @apply relative z-[1100] mb-6 flex items-center gap-1 border-0 border-b border-solid border-slate-200 pb-3 text-sm sm:gap-3 md:mb-8 dark:border-iv-line;
+    }
+    .iv-admin-bar .iv-logo-tematico {
+        @apply m-0 block h-11 w-28 shrink-0 lg:mr-4 lg:h-12 lg:w-36;
+    }
+    .iv-admin-bar :is(a, summary, button):focus-visible,
+    .iv-dashboard a:focus-visible {
+        @apply outline-2 outline-offset-2 outline-violet-500 dark:outline-iv-accent;
+    }
+    .iv-admin-bar details {
+        @apply relative;
+    }
+    .iv-admin-bar summary {
+        @apply cursor-pointer list-none;
+    }
+    .iv-admin-bar summary::-webkit-details-marker {
+        display: none;
+    }
+    .iv-admin-bar details[open] > summary > svg:last-child {
+        @apply -rotate-90;
+    }
+    .iv-admin-bar .iv-admin-icon,
+    .iv-admin-bar summary,
+    .iv-admin-bar .iv-admin-nav > a,
+    .iv-admin-bar .iv-admin-pop a {
+        @apply relative flex min-h-11 items-center gap-2 rounded-lg border-0 bg-transparent px-3 py-0 text-sm font-medium text-slate-700 no-underline hover:bg-violet-50 hover:text-violet-800 dark:text-iv-text dark:hover:bg-iv-raised dark:hover:text-iv-accent;
+    }
+    .iv-admin-bar .iv-admin-icon {
+        @apply size-11 shrink-0 cursor-pointer justify-center p-0;
+    }
+    .iv-admin-icon span {
+        @apply absolute top-0 right-0 rounded-full bg-iv-action px-1.5 text-xs font-semibold leading-[18px] text-white;
+    }
+    .iv-admin-bar .iv-admin-account > summary {
+        @apply max-w-28 gap-1.5 border border-solid border-violet-200 px-2 text-violet-800 sm:max-w-48 sm:px-3 dark:border-iv-accent/40 dark:text-iv-accent;
+    }
+    .iv-admin-bar :is(a[aria-current], details[open] > summary, details:has(a[aria-current]) > summary) {
+        @apply bg-violet-100 text-violet-800 dark:bg-iv-plum dark:text-iv-accent;
+    }
+    .iv-admin-bar > nav {
+        @apply hidden items-center gap-1 lg:flex;
+    }
+    .iv-admin-pop,
+    .iv-admin-bar dialog {
+        @apply border border-solid border-slate-200 bg-white text-slate-800 shadow-xl dark:border-iv-line dark:bg-iv-surface dark:text-iv-text;
+    }
+    .iv-admin-pop {
+        @apply absolute top-full left-0 mt-2 w-max max-w-[calc(100vw-2rem)] rounded-xl p-1.5;
+    }
+    .iv-admin-account .iv-admin-pop {
+        @apply right-0 left-auto;
+    }
+    .iv-admin-bar dialog {
+        @apply fixed inset-y-0 left-0 m-0 h-dvh max-h-dvh w-80 max-w-[88vw] border-0 p-4;
+    }
+    .iv-admin-bar dialog::backdrop {
+        @apply bg-black/60;
+    }
+    body:has(#menu-admin[open]) {
+        overflow: hidden;
+    }
+    .iv-admin-bar dialog nav {
+        @apply grid gap-2;
+    }
+    .iv-admin-bar dialog nav > a,
+    .iv-admin-bar dialog summary {
+        @apply min-h-12 justify-between bg-slate-50 dark:bg-iv-raised;
+    }
+    .iv-admin-bar dialog .iv-admin-pop {
+        @apply static m-0 w-full border-0 py-1 shadow-none;
+    }
+
+    .iv-admin-intro,
+    .iv-admin-intro > div {
+        @apply flex flex-wrap items-center gap-3;
+    }
+    .iv-admin-intro {
+        @apply mb-5 justify-between gap-4;
+    }
+    .iv-admin-intro > div {
+        @apply min-w-0 max-sm:flex-col max-sm:items-start max-sm:gap-1;
+    }
+    .iv-dashboard .iv-admin-intro h1 {
+        @apply m-0 max-w-full text-2xl font-bold leading-tight tracking-tight wrap-anywhere;
+    }
+    .iv-admin-intro span {
+        @apply text-sm text-slate-600 sm:before:mr-3 sm:before:content-['·'] dark:text-iv-muted;
+    }
+    .iv-admin-intro .boton-admin {
+        @apply min-h-11 gap-2 rounded-xl px-4 text-sm;
+    }
+    .iv-admin-summary,
+    .iv-dashboard .iv-admin-link {
+        @apply min-w-0 rounded-xl border border-solid border-violet-200/80 bg-white p-4 shadow-sm sm:p-5 dark:border-iv-accent/20 dark:bg-iv-surface dark:shadow-none;
+    }
+    .iv-dashboard .iv-admin-summary h2,
+    .iv-admin-link > span {
+        @apply m-0 flex items-center gap-2 text-lg font-semibold text-violet-800 dark:text-iv-accent;
+    }
+    [data-tema='oscuro'] .admin-page .iv-admin-summary h2 {
+        @apply text-iv-accent;
+    }
+    .iv-admin-summary h2 {
+        @apply border-0 border-b border-solid border-slate-200 pb-3 dark:border-iv-line;
+    }
+    .iv-admin-summary h2 + a {
+        @apply mt-2;
+    }
+    .iv-dashboard .iv-admin-summary a {
+        @apply -mx-2 flex min-h-12 items-center gap-2 rounded-lg px-2 text-sm font-medium text-slate-700 no-underline hover:bg-violet-50 hover:no-underline sm:text-base dark:text-iv-text dark:hover:bg-iv-raised;
+    }
+    .iv-admin-summary a svg {
+        @apply shrink-0 text-slate-500 dark:text-iv-muted;
+    }
+    .iv-admin-summary strong {
+        @apply ml-auto text-lg font-semibold text-slate-900 tabular-nums dark:text-iv-text;
+    }
+    .iv-admin-shortcuts {
+        @apply mt-8 mb-4 text-xl font-semibold tracking-tight;
+    }
+    .iv-dashboard .iv-admin-link {
+        @apply block no-underline transition-colors hover:border-violet-400 hover:no-underline focus-visible:border-violet-400 dark:hover:border-iv-accent/70 dark:hover:bg-iv-raised;
+    }
+    .iv-admin-link p {
+        @apply mt-3 mb-0 text-sm leading-6 font-normal text-slate-600 dark:text-iv-muted;
+    }
+    .iv-admin-link small {
+        @apply mt-3 inline-block rounded-full bg-violet-50 px-2 py-1 text-xs font-medium text-violet-800 dark:bg-iv-accent/10 dark:text-iv-accent;
+    }
+    .admin-page .panel-tabla-cabecera {
+        @apply flex-wrap;
+    }
+    .admin-page .panel-tabla-cabecera a {
+        @apply inline-flex min-h-11 items-center text-sm;
+    }
+    .admin-page .tabla-listado td[colspan] {
+        @apply py-8 text-center;
+    }
+
+    @media (width < 601px) {
+        .iv-espacio .iv-admin-bar {
+            @apply mb-4;
+        }
+        .iv-espacio .iv-admin-intro {
+            @apply mb-4 gap-2;
+        }
+        .iv-espacio .iv-admin-summary {
+            @apply py-3;
+        }
+        .iv-espacio .iv-admin-summary h2 {
+            @apply pb-2;
+        }
+        .iv-espacio .iv-admin-summary a {
+            @apply min-h-11;
+        }
+        .iv-espacio .iv-admin-summary h2 + a {
+            @apply mt-1;
+        }
+    }
+    @media (width < 360px) {
+        .iv-espacio .iv-admin-intro h1 {
+            @apply text-xl;
+        }
+        .iv-espacio .iv-admin-intro .iv-btn {
+            @apply px-3;
+        }
+        .iv-espacio .iv-admin-intro .iv-btn svg {
+            @apply hidden;
+        }
+    }
+
+    /* Las mismas filas se leen en vertical en pantallas angostas. */
+    @media (width < 801px) {
+        .admin-page .iv-admin-bar {
+            @apply mb-4;
+        }
+        .admin-page .listado-admin .volver-admin {
+            @apply mb-3 inline-flex min-h-11 items-center;
+        }
+        .admin-page .encabezado-listado {
+            @apply mb-4 gap-3;
+        }
+        .admin-page .encabezado-listado p {
+            @apply mb-0;
+        }
+        .admin-page form.buscador-admin:not(.accion-formulario) {
+            @apply mb-4 bg-transparent p-0 shadow-none;
+        }
+        .admin-page .tabla-listado,
+        .admin-page .tabla-listado :is(tbody, tr, td) {
+            @apply block w-full min-w-0;
+        }
+        .admin-page .tabla-listado thead {
+            @apply sr-only;
+        }
+        .admin-page .tabla-listado tr {
+            @apply border-0 border-t border-solid border-slate-200 p-3 dark:border-iv-line;
+        }
+        .admin-page .tabla-listado td[data-label] {
+            @apply grid grid-cols-[36%_minmax(0,1fr)] items-start justify-items-start gap-2 border-0 px-1 py-2 text-sm wrap-anywhere whitespace-normal;
+        }
+        .admin-page .tabla-listado td[data-label]::before {
+            @apply text-[13px] leading-5 font-medium;
+            color: var(--texto-admin-suave);
+            content: attr(data-label);
+        }
+        .admin-page .tabla-listado td[data-label]:last-child {
+            @apply flex flex-wrap items-center gap-2 pb-1;
+        }
+        .admin-page .tabla-listado td[data-label]:last-child::before {
+            @apply hidden;
+        }
+        .admin-page .tabla-listado td :is(a, button) {
+            @apply inline-flex min-h-11 items-center;
+        }
+        .admin-page .tabla-listado .accion-formulario :is(.accion-editar, .accion-eliminar) {
+            @apply m-0 min-h-11;
+        }
+    }
+    @media (width < 380px) {
+        .iv-admin-bar .iv-logo-tematico {
+            @apply w-[26vw];
+        }
+        .iv-admin-bar .iv-admin-account > summary {
+            @apply max-w-[26vw];
+        }
+    }
+}

@@ -9,7 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id'])) {
     if ($id === false || $id < 1) { http_response_code(400); exit('Identificador inválido.'); }
 
     if ($id === (int) $_SESSION['user_id']) {
-        header("Location: index.php?ruta=admin/usuarios");
+        header('Location: index.php?ruta=admin/usuarios'.filtrosAdmin('usuarios'));
         exit();
     }
 
@@ -22,5 +22,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id'])) {
     }
 }
 
-header("Location: index.php?ruta=admin/usuarios");
+header('Location: index.php?ruta=admin/usuarios'.filtrosAdmin('usuarios'));
 exit();

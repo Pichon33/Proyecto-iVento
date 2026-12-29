@@ -1,0 +1,147 @@
+@layer components {
+    [data-pagina='colaboradores'] .iv-mod-heading {
+        @apply flex-wrap;
+    }
+    [data-pagina='colaboradores'] .iv-mod-heading h1 {
+        @apply max-sm:text-xl;
+    }
+    #invitar-equipo {
+        @apply self-center max-sm:w-full;
+    }
+    #buscar-equipo {
+        @apply mt-4 grid grid-cols-[1fr_auto] items-end gap-3 p-3 md:grid-cols-[2fr_1fr_1fr] md:p-4;
+    }
+    #buscar-equipo label {
+        @apply min-w-0;
+    }
+    #filtrar-equipo {
+        @apply min-h-12 px-3;
+    }
+    #filtros-equipo {
+        @apply col-span-full grid gap-3 sm:grid-cols-2 md:contents;
+    }
+    @media (width < 48rem) {
+        #filtrar-equipo[aria-expanded='false'] + #filtros-equipo {
+            display: none;
+        }
+    }
+    #miembros-equipo {
+        @apply grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3;
+    }
+    #miembros-equipo .iv-eq-card {
+        @apply p-4 sm:p-5;
+        overflow-wrap: anywhere;
+    }
+    .iv-eq-row,
+    .iv-eq-role,
+    .iv-eq-foot,
+    .iv-eq-save,
+    .iv-eq-history summary,
+    .iv-eq-access summary {
+        @apply flex items-center gap-2;
+    }
+    .iv-eq-row {
+        @apply gap-3;
+    }
+    .iv-eq-row h3,
+    .iv-eq-invite h3 {
+        @apply m-0 text-base font-bold;
+    }
+    .iv-eq-role {
+        @apply mt-1 text-sm font-medium text-violet-700 dark:text-iv-accent;
+    }
+    .iv-eq-role svg {
+        @apply shrink-0;
+    }
+    .iv-eq-foot {
+        @apply my-4 flex-wrap justify-between;
+    }
+    .iv-eq-card small,
+    .iv-eq-history small {
+        @apply text-xs text-slate-600 dark:text-iv-muted;
+    }
+    .iv-eq-access,
+    .iv-eq-history > div > div {
+        @apply border-t border-slate-200 pt-3 dark:border-iv-line;
+    }
+    .iv-eq-access summary,
+    .iv-eq-history summary,
+    .iv-eq-more summary {
+        @apply cursor-pointer list-none font-semibold;
+    }
+    .iv-eq-access summary {
+        @apply min-h-8 justify-between text-sm;
+    }
+    .iv-eq-access[open] summary svg,
+    .iv-eq-history[open] summary svg:last-child {
+        @apply rotate-90;
+    }
+    .iv-eq-more {
+        @apply relative shrink-0;
+    }
+    .iv-eq-more summary {
+        @apply grid size-11 place-items-center rounded-xl bg-slate-100 text-violet-700 dark:bg-iv-raised dark:text-iv-accent;
+    }
+    .iv-eq-more > div {
+        @apply absolute right-0 z-20 mt-1 w-52 rounded-xl border border-slate-200 bg-white p-1 shadow-xl dark:border-iv-line dark:bg-iv-raised;
+    }
+    .iv-eq-more button {
+        @apply flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg border-0 bg-transparent px-3 text-sm font-semibold text-inherit hover:bg-violet-50 dark:hover:bg-iv-surface;
+    }
+    .iv-eq-more button:last-child {
+        @apply text-red-700 dark:text-red-300;
+    }
+    .iv-eq-history {
+        @apply mt-4;
+    }
+    .iv-eq-history > div > div {
+        @apply mt-3 flex flex-wrap items-center justify-between gap-2 text-sm;
+        overflow-wrap: anywhere;
+    }
+    .iv-eq-form {
+        @apply grid gap-4;
+    }
+    .iv-eq-form fieldset {
+        @apply m-0 min-w-0 rounded-xl border border-slate-200 px-3 py-1 dark:border-iv-line;
+    }
+    .iv-eq-form legend {
+        @apply px-1 font-bold;
+    }
+    .iv-eq-form fieldset label {
+        @apply flex min-h-12 cursor-pointer items-center justify-between gap-3;
+    }
+    .iv-eq-form fieldset label + label {
+        @apply border-t border-slate-200 dark:border-iv-line;
+    }
+    .iv-eq-form input[role='switch'] {
+        @apply m-0 shrink-0 cursor-pointer;
+    }
+    .iv-eq-save {
+        @apply sticky bottom-0 bg-white py-3 dark:bg-iv-surface;
+    }
+    .iv-eq-save button {
+        @apply px-3;
+    }
+    .iv-eq-invite {
+        @apply mb-3 flex items-start gap-3 text-sm;
+        overflow-wrap: anywhere;
+    }
+    .iv-eq-invite p {
+        @apply my-1;
+    }
+    .iv-eq-invite ul,
+    .iv-eq-access ul {
+        @apply my-2 pl-4 text-sm leading-relaxed text-slate-600 dark:text-iv-muted;
+    }
+    @media (max-width: 380px) {
+        #totales-equipo button {
+            @apply px-1;
+        }
+        #totales-equipo small {
+            @apply text-[11px];
+        }
+        .iv-eq-invite {
+            @apply flex-col;
+        }
+    }
+}

@@ -16,5 +16,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id'])) {
     }
 }
 
-header("Location: index.php?ruta=admin/eventos");
+header('Location: index.php?ruta=admin/eventos'.filtrosAdmin('eventos'));
 exit();

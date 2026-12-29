@@ -1,0 +1,188 @@
+@layer components {
+    .iv-access {
+        min-height: 100dvh;
+    }
+    .iv-access [hidden] {
+        display: none !important;
+    }
+    .iv-access button:disabled {
+        @apply cursor-wait opacity-65;
+    }
+    .iv-access button.iv-nav-link {
+        @apply cursor-pointer border-0 bg-transparent hover:bg-white/15;
+    }
+    .iv-access .iv-nav-link {
+        @apply max-sm:px-1 max-[360px]:text-xs;
+    }
+    .iv-access main {
+        @apply flex flex-1 items-center justify-center px-3 py-5 sm:px-6 sm:py-8;
+    }
+    .iv-access-wrap {
+        @apply w-full min-w-0 max-w-md md:max-w-[900px];
+    }
+    .iv-access-card {
+        @apply grid overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-iv-line dark:bg-iv-surface;
+        @apply md:grid-cols-[minmax(0,9fr)_minmax(0,11fr)];
+    }
+    .iv-access-side {
+        @apply hidden flex-col items-center justify-center px-8 py-10 text-center text-white md:flex;
+        background:
+            radial-gradient(ellipse at 28% 28%, #16c4ee26, transparent 51%),
+            radial-gradient(ellipse at 85% 65%, #803df050, transparent 60%),
+            linear-gradient(145deg, #0b1535, #261456);
+    }
+    [data-tema='oscuro'] .iv-access-side {
+        background:
+            radial-gradient(ellipse at 28% 28%, #16c4ee1a, transparent 51%),
+            radial-gradient(ellipse at 85% 65%, #803df032, transparent 60%),
+            linear-gradient(145deg, #101121, #1c1431);
+    }
+    .iv-access-side h2 {
+        @apply m-0 max-w-72 text-balance text-3xl font-bold tracking-tight text-white;
+    }
+    .iv-access-side p {
+        @apply m-0 mt-3 max-w-72 text-pretty text-sm leading-relaxed text-violet-100;
+    }
+    .iv-access-art {
+        @apply relative mb-7 grid aspect-square w-56 max-w-[90%] place-items-center rounded-full border border-violet-200/20;
+        background: radial-gradient(circle, #9077ff44, transparent 70%);
+    }
+    .iv-access-art img {
+        @apply size-full object-contain drop-shadow-xl;
+    }
+    .iv-access-art span {
+        @apply absolute grid size-11 place-items-center rounded-2xl border border-white/15 bg-white/10 text-violet-200;
+    }
+    .iv-access-art span:nth-child(1) {
+        @apply left-0 top-4 -rotate-12 text-cyan-200;
+    }
+    .iv-access-art span:nth-child(2) {
+        @apply -right-3 top-12 rotate-12;
+    }
+    .iv-access-art span:nth-child(3) {
+        @apply bottom-5 left-1 rotate-12 text-pink-200;
+    }
+
+    .iv-access-body {
+        @apply flex min-w-0 flex-col justify-center p-5 max-[360px]:p-4 sm:p-7 lg:p-9;
+    }
+    .iv-access-heading {
+        @apply mb-5 flex items-center justify-between gap-2;
+    }
+    .iv-access-heading h1 {
+        @apply m-0 text-2xl font-bold tracking-tight sm:text-3xl;
+    }
+    .iv-access-heading p {
+        @apply mb-0 mt-1.5 text-sm leading-snug;
+    }
+    .iv-access-heading img {
+        @apply size-16 shrink-0 object-contain max-[360px]:size-12;
+    }
+    .iv-access-form {
+        @apply grid grid-cols-1 gap-4;
+    }
+    .iv-access-label {
+        @apply mb-1.5 flex flex-wrap items-center justify-between gap-1 text-sm font-semibold;
+    }
+    .iv-access-label .iv-sec-link {
+        @apply text-xs sm:text-sm;
+    }
+    .iv-access-input {
+        @apply relative;
+    }
+    .iv-access-input > svg {
+        @apply pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-violet-600 dark:text-iv-accent;
+    }
+    .iv-access-input .iv-input {
+        @apply pl-11;
+    }
+    .iv-access-input [data-contrasena] {
+        @apply pr-12;
+    }
+    .iv-access-input .iv-input[aria-invalid='true'] {
+        @apply border-red-500 dark:border-red-400;
+    }
+    .iv-access-error,
+    .iv-access-caps {
+        @apply mt-1.5 block text-xs leading-relaxed text-red-700 dark:text-red-300;
+    }
+    .iv-access-caps {
+        @apply text-amber-800 dark:text-amber-300;
+    }
+    .iv-access-error:empty {
+        display: none;
+    }
+    .iv-access #coincidencia {
+        @apply -mt-2 text-emerald-800 dark:text-emerald-300;
+    }
+    .iv-access-switch {
+        @apply mt-5 border-t border-slate-200 pt-4 text-center text-sm text-slate-600 dark:border-iv-line dark:text-iv-muted;
+    }
+    .iv-access-switch a {
+        @apply font-semibold text-violet-700 no-underline hover:underline dark:text-iv-accent;
+    }
+    .iv-access-guest {
+        @apply mx-auto mt-2 flex min-h-11 w-fit items-center justify-center gap-2 text-sm font-medium text-slate-600 no-underline hover:text-violet-700 dark:text-iv-muted dark:hover:text-iv-accent;
+    }
+    .iv-welcome-interests {
+        @apply grid max-h-[42dvh] grid-cols-2 gap-2 overflow-y-auto p-1;
+        scrollbar-width: thin;
+    }
+    .iv-welcome-interests .iv-edit-interest {
+        @apply gap-1.5 px-2 max-[380px]:text-xs;
+    }
+    .iv-welcome-interests .iv-edit-interest svg:last-child {
+        @apply order-first hidden;
+    }
+    .iv-welcome-interests .iv-edit-interest:has(:checked) svg:first-of-type {
+        @apply hidden;
+    }
+    .iv-welcome-interests .iv-edit-interest:has(:checked) svg:last-child {
+        @apply block;
+    }
+    .iv-welcome-interests .iv-edit-interest:focus-within {
+        @apply outline-2 outline-offset-2 outline-violet-500;
+    }
+
+    [data-pagina='recuperar'] .iv-sec-steps {
+        @apply grid grid-cols-3 items-start gap-1 px-1.5;
+    }
+    [data-pagina='recuperar'] .iv-sec-steps li {
+        @apply relative flex-col gap-1 text-center leading-tight;
+    }
+    [data-pagina='recuperar'] .iv-sec-steps li:not(:last-child)::after {
+        content: '';
+        @apply absolute top-3 left-[calc(50%+18px)] h-px w-[calc(100%-32px)] bg-slate-300 dark:bg-iv-muted/40;
+    }
+    [data-pagina='recuperar'] .iv-sec-steps span:has(svg) {
+        @apply bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300;
+    }
+    [data-pagina='recuperar'] .iv-access-heading h1 {
+        @apply text-balance;
+    }
+    [data-pagina='recuperar'] .iv-access-heading {
+        overflow-wrap: anywhere;
+    }
+    .iv-recovery-icon {
+        @apply mb-3 grid size-11 place-items-center rounded-2xl bg-violet-100 text-violet-700 dark:bg-iv-action/20 dark:text-iv-accent;
+    }
+    .iv-recovery-icon[data-estado='invalido'] {
+        @apply bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300;
+    }
+    .iv-recovery-icon[data-estado='listo'] {
+        @apply bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300;
+    }
+    .iv-recovery-note {
+        @apply m-0 flex items-start gap-2.5 rounded-xl bg-slate-50 p-3 text-sm leading-relaxed text-slate-600 dark:bg-iv-raised dark:text-iv-muted;
+    }
+    .iv-recovery-note svg {
+        @apply mt-0.5 text-violet-700 dark:text-iv-accent;
+    }
+    .iv-recovery-mail {
+        @apply mb-1 block text-slate-900 dark:text-iv-text;
+        overflow-wrap: anywhere;
+    }
+    .iv-recovery-time {
+        @apply flex w-fit items-center gap-1.5 rounded-full bg-violet-50 px-3 py-1.5 text-xs text-violet-800 tabular-nums dark:bg-iv-action/20 dark:text-iv-accent;
+    }
+}

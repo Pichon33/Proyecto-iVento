@@ -8,6 +8,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 if (!csrfValido($_POST['csrf'] ?? null)) {
     http_response_code(403); exit('La sesión cambió. Volvé a tu perfil e intentá nuevamente.');
 }
+if (!empty($_SESSION['user_id'])) {
+    retirarDispositivo();
+    actividadCuenta((int)$_SESSION['user_id'],'salida');
+}
 $_SESSION = [];
 $cookie = session_get_cookie_params();
 setcookie(session_name(), '', ['expires'=>time()-3600, 'path'=>$cookie['path'],

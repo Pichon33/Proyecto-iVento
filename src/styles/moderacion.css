@@ -1,0 +1,262 @@
+@layer components {
+    [data-pagina='moderacion'] .iv-admin-bar {
+        @apply mb-0;
+    }
+    [data-pagina='moderacion'] #app-contenido {
+        @apply max-w-5xl pb-8;
+    }
+    [data-pagina='moderacion'] #app-contenido[aria-busy='true'] {
+        @apply cursor-progress opacity-75;
+    }
+    [data-pagina='moderacion'] :is(.iv-mod-filters, .iv-review-hide, [role='alert'])[hidden] {
+        display: none;
+    }
+    .iv-mod-heading {
+        @apply mb-5 flex items-start gap-3;
+    }
+    .iv-mod-heading h1 {
+        @apply m-0 text-2xl font-bold tracking-tight sm:text-3xl;
+    }
+    .iv-mod-heading p {
+        @apply m-0 mt-1;
+    }
+    .iv-mod-heading .iv-icon {
+        @apply text-violet-700 dark:text-iv-accent;
+    }
+    .iv-mod-counts {
+        @apply grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3;
+    }
+    .iv-mod-counts button,
+    .iv-mod-item,
+    .iv-mod-filters {
+        @apply min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-iv-line dark:bg-iv-surface;
+    }
+    .iv-mod-counts button {
+        @apply grid cursor-pointer grid-cols-[auto_1fr] items-center gap-x-2 gap-y-0.5 p-3 text-left text-inherit transition-colors sm:gap-x-3 sm:p-4;
+    }
+    .iv-mod-counts button:hover,
+    .iv-mod-item:focus-within {
+        @apply border-violet-400;
+    }
+    .iv-mod-counts strong {
+        @apply text-xl leading-tight tabular-nums sm:text-2xl;
+    }
+    .iv-mod-counts small {
+        @apply text-xs font-medium text-slate-600 sm:text-sm dark:text-iv-muted;
+    }
+    .iv-mod-counts button[aria-pressed='true'] {
+        @apply border-violet-500 bg-violet-50 ring-1 ring-inset ring-violet-500 dark:border-iv-accent dark:bg-iv-action/15 dark:ring-iv-accent;
+    }
+    .iv-mod-counts span,
+    .iv-mod-type {
+        @apply grid size-9 place-items-center rounded-xl sm:size-11;
+    }
+    .iv-mod-counts span {
+        @apply row-span-2;
+    }
+    .iv-mod-status {
+        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold;
+    }
+    .iv-mod-counts [data-tono='abierto'] span,
+    .iv-mod-status[data-tono='abierto'] {
+        @apply bg-amber-50 text-amber-800 dark:bg-amber-400/10 dark:text-amber-300;
+    }
+    .iv-mod-counts [data-tono='revisando'] span,
+    .iv-mod-status[data-tono='revisando'],
+    .iv-mod-type[data-tipo='comentario'] {
+        @apply bg-sky-50 text-sky-800 dark:bg-sky-400/10 dark:text-sky-300;
+    }
+    .iv-mod-counts [data-tono='resuelto'] span,
+    .iv-mod-status[data-tono='resuelto'] {
+        @apply bg-emerald-50 text-emerald-800 dark:bg-emerald-400/10 dark:text-emerald-300;
+    }
+    .iv-mod-counts [data-tono='descartado'] span,
+    .iv-mod-status[data-tono='descartado'] {
+        @apply bg-slate-100 text-slate-600 dark:bg-iv-raised dark:text-iv-muted;
+    }
+    .iv-mod-type[data-tipo='evento'] {
+        @apply bg-violet-50 text-violet-700 dark:bg-iv-action/20 dark:text-iv-accent;
+    }
+    .iv-mod-type[data-tipo='usuario'] {
+        @apply bg-teal-50 text-teal-800 dark:bg-teal-400/10 dark:text-teal-300;
+    }
+    .iv-mod-type[data-tipo='foto'] {
+        @apply bg-pink-50 text-pink-800 dark:bg-pink-400/10 dark:text-pink-300;
+    }
+    .iv-mod-tools,
+    .iv-mod-total,
+    .iv-mod-pages {
+        @apply flex flex-wrap items-center justify-between gap-2;
+    }
+    .iv-mod-tools {
+        @apply mt-5;
+    }
+    .iv-mod-tabs {
+        @apply inline-flex rounded-xl bg-slate-200/70 p-1 dark:bg-iv-surface;
+    }
+    .iv-mod-tabs button {
+        @apply min-h-10 cursor-pointer rounded-lg border-0 bg-transparent px-3 text-sm font-semibold text-slate-600 dark:text-iv-muted;
+    }
+    .iv-mod-tabs button[aria-pressed='true'] {
+        @apply bg-white text-violet-700 shadow-sm dark:bg-iv-raised dark:text-iv-accent;
+    }
+    .iv-mod-filters {
+        @apply mt-3 grid grid-cols-2 items-end gap-3 p-4 md:grid-cols-[1.2fr_1fr_1fr_auto];
+    }
+    .iv-mod-filters :is(label:first-child, button) {
+        @apply max-md:col-span-2;
+    }
+    .iv-mod-filters .iv-input {
+        @apply min-w-0 px-2 text-sm;
+    }
+    .iv-mod-filters select.iv-input {
+        @apply pr-8;
+    }
+    .iv-mod-total {
+        @apply my-2 min-h-11;
+    }
+    .iv-mod-total h2 {
+        @apply m-0 text-base font-bold;
+    }
+    .iv-mod-list {
+        @apply grid grid-cols-1 gap-3;
+    }
+    .iv-mod-item {
+        @apply grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 p-4 text-sm sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-4 sm:p-5;
+        overflow-wrap: anywhere;
+    }
+    .iv-mod-item h3 {
+        @apply m-0 mt-2 text-base font-bold;
+    }
+    .iv-mod-item p {
+        @apply m-0 mt-1 leading-relaxed;
+    }
+    .iv-mod-meta {
+        @apply mt-2 flex flex-wrap items-center gap-1.5 text-xs text-slate-600 dark:text-iv-muted;
+    }
+    .iv-mod-item button {
+        @apply self-center max-sm:col-span-2;
+    }
+    .iv-mod-pages {
+        @apply mt-5 text-sm;
+    }
+    .iv-mod-pages button:disabled {
+        @apply cursor-default opacity-40;
+    }
+    @media (max-width: 380px) {
+        .iv-mod-counts button {
+            @apply gap-x-1.5 p-2;
+        }
+        .iv-mod-counts span {
+            @apply size-8;
+        }
+        .iv-mod-tools button {
+            @apply px-2 text-xs;
+        }
+        .iv-mod-filters {
+            @apply gap-2 p-2;
+        }
+        .iv-mod-filters .iv-input {
+            @apply text-xs;
+        }
+        .iv-mod-item {
+            @apply gap-2 p-3;
+        }
+        .iv-mod-type {
+            @apply size-8;
+        }
+    }
+
+    html:has(.iv-review[open]) {
+        overflow: hidden;
+    }
+    .iv-review {
+        @apply fixed inset-0 m-0 mt-auto box-border max-h-[92dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-3xl border-0 bg-white p-0 text-sm text-slate-800 shadow-2xl backdrop:bg-slate-950/60 dark:bg-iv-surface dark:text-iv-text;
+        @apply md:ml-auto md:h-dvh md:max-h-dvh md:max-w-[500px] md:rounded-none;
+        overflow-wrap: anywhere;
+    }
+    .iv-review > header {
+        @apply sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-3 sm:px-6 dark:border-iv-line dark:bg-iv-surface;
+    }
+    .iv-review h2 {
+        @apply m-0 text-lg font-bold tracking-tight;
+    }
+    .iv-review-body {
+        @apply px-4 pt-4 sm:px-6;
+        padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+    }
+    .iv-review-body h3 {
+        @apply mb-2 mt-5 text-base font-bold;
+    }
+    .iv-review-body p {
+        @apply m-0 leading-relaxed;
+    }
+    .iv-review-body small {
+        @apply block text-xs font-normal leading-relaxed text-slate-600 dark:text-iv-muted;
+    }
+    .iv-review-preview {
+        @apply grid grid-cols-1 gap-1.5 rounded-2xl bg-slate-50 p-3 dark:bg-iv-raised;
+    }
+    .iv-review-preview img {
+        @apply mb-1 block max-h-[36dvh] w-full rounded-xl object-contain;
+    }
+    .iv-review-preview img.iv-mod-avatar {
+        @apply size-16 rounded-full object-cover;
+    }
+    .iv-review-history {
+        @apply my-4 rounded-xl border border-slate-200 px-3 dark:border-iv-line;
+    }
+    .iv-review-history summary {
+        @apply flex min-h-12 cursor-pointer list-none items-center gap-2 font-semibold;
+    }
+    .iv-review-history[open] summary svg:last-child {
+        @apply rotate-90;
+    }
+    .iv-review-history ol {
+        @apply m-0 list-none p-0 pl-2;
+    }
+    .iv-review-history li {
+        @apply relative border-l border-violet-300 pb-4 pl-4 dark:border-iv-line;
+    }
+    .iv-review-history li::before {
+        content: '';
+        @apply absolute -left-[4.5px] top-1.5 size-2 rounded-full bg-violet-500;
+    }
+    .iv-review-history li div {
+        @apply my-1 text-xs font-semibold text-violet-700 dark:text-iv-accent;
+    }
+    .iv-review-history > p {
+        @apply pb-3;
+    }
+    .iv-review-hide {
+        @apply flex min-h-12 cursor-pointer items-center gap-2 rounded-xl bg-rose-50 p-3 font-medium text-rose-800 dark:bg-rose-400/10 dark:text-rose-300;
+    }
+    .iv-review-hide input {
+        @apply m-0 size-5 shrink-0 accent-violet-600;
+    }
+    .iv-review textarea {
+        @apply resize-y;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .iv-review[open] {
+            animation: iv-review-in 0.18s ease-out;
+        }
+        @keyframes iv-review-in {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+        }
+        @media (min-width: 768px) {
+            .iv-review[open] {
+                animation-name: iv-review-side;
+            }
+        }
+        @keyframes iv-review-side {
+            from {
+                transform: translateX(30px);
+                opacity: 0;
+            }
+        }
+    }
+}
