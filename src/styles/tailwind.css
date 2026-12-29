@@ -553,8 +553,9 @@
     #quitar-zona {
         @apply cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-violet-700 underline dark:text-iv-accent;
     }
+    /* Al terminar la lista del mapa, el gesto sigue desplazando la página. */
     #lista-eventos {
-        @apply relative flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-3 py-2;
+        @apply relative flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 py-2;
         scrollbar-width: thin;
     }
     .iv-map-list-footer {
@@ -1133,10 +1134,10 @@
     }
     .iv-social-active,
     .iv-social-tabs .iv-social-active,
-    #social-aside .iv-saved-link[aria-current] {
+    #iv-comunidad-lateral .iv-saved-link[aria-current] {
         @apply border-violet-400 bg-violet-50 text-violet-800 dark:border-violet-500 dark:bg-iv-action/20 dark:text-iv-accent;
     }
-    #social-nav [aria-current] {
+    #iv-comunidad-pestanas [aria-current] {
         @apply border-violet-500 bg-violet-600 text-white dark:bg-iv-action;
     }
     @media (prefers-reduced-motion: no-preference) {
@@ -1150,10 +1151,10 @@
             }
         }
     }
-    #social-aside .iv-list-mark {
+    #iv-comunidad-lateral .iv-list-mark {
         @apply size-8 rounded-lg;
     }
-    #social-aside .iv-list-mark svg {
+    #iv-comunidad-lateral .iv-list-mark svg {
         @apply size-4 text-white;
     }
     #social-vista .iv-empty {

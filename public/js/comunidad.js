@@ -123,8 +123,8 @@ async function comunidad() {
                     limite,
                     y: window.scrollY,
                     uid,
-                    barra: el('social-nav')?.scrollLeft,
-                    aside: el('social-aside')?.scrollTop,
+                    barra: el('iv-comunidad-pestanas')?.scrollLeft,
+                    aside: el('iv-comunidad-lateral')?.scrollTop,
                 },
             },
             ''
@@ -152,10 +152,10 @@ async function comunidad() {
         filtro = anterior.filtro || 'todos';
         limite = anterior.limite || 18;
         pintar();
-        const barra = el('social-nav');
+        const barra = el('iv-comunidad-pestanas');
         const activo = barra.querySelector('[aria-current]');
         barra.scrollLeft = anterior.barra ?? (activo ? activo.offsetLeft - barra.offsetLeft - 20 : 0);
-        el('social-aside').scrollTop = anterior.aside || 0;
+        el('iv-comunidad-lateral').scrollTop = anterior.aside || 0;
         window.scrollTo(0, anterior.y || 0);
         if (!grupo && p.has('id')) aviso('Este grupo ya no está disponible.');
     }
@@ -176,8 +176,8 @@ async function comunidad() {
         contenido.innerHTML = `<header class="mb-4 flex items-center justify-between gap-2">
             <h1 class="m-0 text-2xl font-bold tracking-tight sm:text-3xl">Comunidad</h1>
             <a href="${ruta('eventos')}" class="iv-btn-light px-3">${icono('calendario', 'size-4')}<span class="hidden sm:inline">Explorar eventos</span><span class="sm:hidden">Eventos</span></a></header>
-            <div class="grid items-start gap-4 lg:grid-cols-[minmax(250px,1fr)_3fr] lg:gap-6">
-            <aside id="social-aside" class="iv-panel sticky top-4 hidden max-h-[calc(100dvh-2rem)] flex-col gap-3 overflow-y-auto p-3 lg:flex">
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-6">
+            <aside id="iv-comunidad-lateral" class="iv-panel sticky top-4 flex max-h-[calc(100dvh-2rem)] w-1/4 min-w-[250px] shrink-0 flex-col gap-3 overflow-y-auto p-3 max-lg:hidden">
                 <nav aria-label="Comunidad">${secciones.map((v) => nav(v, false)).join('')}</nav>
                 ${vista === 'grupos' ? '' : nuevo() + unirse()}
                 ${
@@ -188,7 +188,7 @@ async function comunidad() {
                         : ''
                 }
             </aside>
-            <section class="min-w-0">
+            <section class="min-w-0 lg:flex-1">
                 <div class="iv-saved-stats">${Object.entries(totales)
                     .map(([v, n]) =>
                         enlace(
@@ -198,7 +198,7 @@ async function comunidad() {
                         )
                     )
                     .join('')}</div>
-                <nav id="social-nav" class="iv-saved-filters mb-3 lg:hidden" aria-label="Comunidad">${secciones.map((v) => nav(v, true)).join('')}</nav>
+                <nav id="iv-comunidad-pestanas" class="iv-saved-filters mb-3 lg:hidden" aria-label="Comunidad">${secciones.map((v) => nav(v, true)).join('')}</nav>
                 <div id="social-vista"></div>
             </section></div>`;
         const zona = el('social-vista');
