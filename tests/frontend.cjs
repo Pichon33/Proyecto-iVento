@@ -149,6 +149,12 @@ async function revisarFrontend(raiz=path.resolve(__dirname,'..')) {
     const dCupon={...informe,cupones:promos};
     const rCupon=contexto.resumenEstadisticas(dCupon);
     comprobar(rCupon.ahorro===112.62 && rCupon.anteriores===0 && contexto.csvEstadisticas(dCupon,rCupon,semana).includes('112.62'),'Descuentos de demostración registrados en el CSV');
+    // El mapa tiene desplazamiento interno. El catálogo debe desplazarse con la página.
+    const htmlMapa = contexto.interfazMapa();
+    comprobar(html.includes('id="lista-catalogo"') && !html.includes('id="lista-eventos"'),
+        'El catálogo no hereda el bloqueo del desplazamiento del mapa');
+    comprobar(htmlMapa.includes('id="lista-eventos"') && htmlMapa.includes('aria-controls="lista-eventos"'),
+        'El mapa conserva su panel desplazable y el control para plegarlo');
     const fMapa=doc.getElementById('filtros-eventos');
     fMapa.hidden=true;
     for(const k of ['categoria','fecha','precio','radio','orden']) fMapa.elements[k]=elemento();

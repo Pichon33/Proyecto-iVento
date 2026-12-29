@@ -222,7 +222,7 @@ function interfazCatalogo() {
             <p id="resultados-info" role="status" class="iv-muted m-0"></p>
             <button type="button" class="iv-catalog-clear" data-limpiar-busqueda hidden>Limpiar filtros</button>
         </div>
-        <div id="lista-eventos" tabindex="-1" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+        <div id="lista-catalogo" tabindex="-1" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
         <nav id="paginas-eventos" class="mt-6 flex flex-wrap items-center justify-center gap-3" aria-label="Páginas de eventos"></nav>
     </section>`;
 }
@@ -253,7 +253,7 @@ function iniciarCatalogo() {
         form = el('filtros-eventos'),
         abrir = el('abrir-filtros');
     const info = el('resultados-info'),
-        lista = el('lista-eventos'),
+        lista = el('lista-catalogo'),
         nav = el('paginas-eventos');
     const localidad = el('ciudad-catalogo');
     const limpiar = contenido.querySelector('[data-limpiar-busqueda]');
