@@ -42,6 +42,15 @@ async function revisarFrontend(raiz=path.resolve(__dirname,'..')) {
     comprobar(html.includes('<option>Música</option>') && html.includes('<option>Deporte</option>'),'Categorías disponibles antes de cargar la primera página de eventos');
     comprobar(['Hoy','Mañana','Este finde','Gratis','Cerca tuyo','Para vos','Finalizados'].every(t=>html.includes(t)),'Accesos rápidos y selección del catálogo');
     const muestra={id_evento:11,titulo:'<Ensayo>',categoria:'Música',estado:'Aprobado',fecha:'2026-11-21',hora:'19:00',ciudad:'Carmelo',precio_uyu:0};
+    for (const [asistentes, pasado, texto] of [
+        ['1', false, '1 va'], [2, false, '2 van'], [1, true, '1 anotado'], [3, true, '3 anotados']
+    ]) {
+        const evento = { ...muestra, asistentes, pasado };
+        for (const render of [contexto.tarjetaCatalogo, contexto.tarjeta]) {
+            const html = render(evento);
+            comprobar(html.includes(texto) && !/\b1 (van|anotados)\b/.test(html), 'Asistencia en tarjeta: ' + texto);
+        }
+    }
     const tarjetaCat=contexto.tarjetaCatalogo(muestra);
     comprobar(tarjetaCat.includes('Carmelo') && tarjetaCat.includes('Gratis') && tarjetaCat.includes('&lt;Ensayo&gt;') && tarjetaCat.includes('musica.jpg'),'Tarjeta con portada de categoría y datos seguros');
     comprobar(contexto.destacadosCatalogo([])==='' && !contexto.destacadosCatalogo([muestra]).includes('data-paso'),'No mostrar controles sin otros destacados');
@@ -102,6 +111,8 @@ async function revisarFrontend(raiz=path.resolve(__dirname,'..')) {
     comprobar(contexto.filtrarPuerta(asistentesQa,'entradas','','nombre').length===3 && contexto.filtrarPuerta(asistentesQa,'anotados','','nombre').length===1,'Contadores independientes');
     comprobar(contexto.ocupacionPuerta(9,10).includes('90%') && contexto.ocupacionPuerta(10,10).includes('Cupo completo') && !contexto.ocupacionPuerta(1,null).includes('%'),'Cupo alto, completo y libre');
     comprobar(!contexto.filaPuerta({username:'<prueba>'}).includes('<prueba>'),'Escapar el nombre en puerta');
+    comprobar(contexto.ocupacionPuerta('1', null).includes('1 entrada emitida'), 'Entrada única sin cupo');
+    comprobar(contexto.ocupacionPuerta(2, 3).includes('1 disponible'), 'Último lugar disponible');
     const qrPuerta=contexto.matrizEntrada('a'.repeat(48)),lado=(qrPuerta.getModuleCount()+8)*6;
     const pixeles=new Uint8ClampedArray(lado*lado*4).fill(255);
     for(let y=24;y<lado-24;y++) for(let x=24;x<lado-24;x++) {

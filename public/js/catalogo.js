@@ -81,7 +81,7 @@ function tarjetaCatalogo(e, opciones = {}) {
                 ${lugar.length ? `<p>${icono('pin', 'size-4')}<span class="min-w-0 truncate">${seguro(lugar.join(' · '))}</span></p>` : ''}
             </div>
             <div class="iv-discovery-foot">
-                <span>${Number(e.asistentes) ? icono('comunidad', 'size-4') + ' ' + e.asistentes + (e.pasado ? ' anotados' : ' van') : ''}
+                <span>${Number(e.asistentes) ? icono('comunidad', 'size-4') + ' ' + textoAsistentes(e) : ''}
                 ${Number(e.valoracion) ? icono('estrella', 'size-4') + ' ' + Number(e.valoracion).toFixed(1) : ''}</span>
                 <strong>Ver evento ${icono('flecha', 'size-4')}</strong>
             </div>

@@ -37,13 +37,20 @@ function estadoPuerta(e) {
     return e.pasado ? 'Finalizado' : '';
 }
 function ocupacionPuerta(emitidas, cupo) {
-    if (!cupo)
-        return `<strong>${emitidas} entradas emitidas</strong><span class="iv-muted">Sin límite de cupo</span>`;
+    emitidas = Number(emitidas);
+    cupo = Number(cupo);
+    if (!cupo) {
+        const texto = emitidas === 1 ? '1 entrada emitida' : `${emitidas} entradas emitidas`;
+        return `<strong>${texto}</strong><span class="iv-muted">Sin límite de cupo</span>`;
+    }
+    const libres = cupo - emitidas;
+    const disponibilidad = libres === 1 ? '1 disponible' : `${libres} disponibles`;
+    const lugares = cupo === 1 ? 'lugar reservado' : 'lugares reservados';
     const n = emitidas >= cupo ? 100 : Math.min(99, Math.round((100 * emitidas) / cupo));
     const color = emitidas >= cupo ? 'lleno' : emitidas >= cupo * 0.85 ? 'alto' : 'normal';
-    return `<strong>${emitidas} de ${Number(cupo)} lugares reservados</strong>
-        <span>${n}%</span><progress data-nivel="${color}" aria-label="Cupo reservado" value="${emitidas}" max="${Number(cupo)}"></progress>
-        <small>${emitidas >= cupo ? 'Cupo completo' : cupo - emitidas + ' disponibles'} · Según entradas emitidas</small>`;
+    return `<strong>${emitidas} de ${cupo} ${lugares}</strong>
+        <span>${n}%</span><progress data-nivel="${color}" aria-label="Cupo reservado" value="${emitidas}" max="${cupo}"></progress>
+        <small>${libres <= 0 ? 'Cupo completo' : disponibilidad} · Según entradas emitidas</small>`;
 }
 function filaPuerta(p) {
     const participacion =
