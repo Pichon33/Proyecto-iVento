@@ -9,6 +9,9 @@ foreach (['Evento','EventoExtra','PerfilExtra','Usuario','PerfilUsuario','Catego
     $pdo->exec("CREATE TEMPORARY TABLE modelo_$tabla LIKE $tabla");
     $pdo->exec("CREATE TEMPORARY TABLE $tabla LIKE modelo_$tabla");
 }
+// Reproducir la combinación de intercalaciones de la demo en las tablas temporales.
+$pdo->exec('ALTER TABLE Ubicacion CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
+$pdo->exec('ALTER TABLE EventoExtra CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci');
 function verificarCatalogo(bool $ok, string $prueba): void {
     if (!$ok) { throw new RuntimeException($prueba); }
 }

@@ -263,9 +263,13 @@ function ciudadCatalogoSql(): string
             "'";
     }
     $nombres = implode("','", array_map(fn($n) => str_replace("'", "''", $n), array_keys(CIUDADES_PERFIL)));
-    return "COALESCE(NULLIF(TRIM(x.ciudad),''),CASE WHEN TRIM(u.direccion) IN ('$nombres') THEN TRIM(u.direccion) " .
-        implode(' ', $casos) .
-        " ELSE '' END)";
+    // En instalaciones antiguas, la dirección y la ciudad usan intercalaciones distintas.
+    // Unificarlas aquí permite comparar el resultado tanto en filtros como en recomendaciones.
+    $ciudad = "CONVERT(TRIM(x.ciudad) USING utf8mb4) COLLATE utf8mb4_unicode_ci";
+    $alternativas = implode(' ', $casos);
+    return "COALESCE(NULLIF($ciudad, ''), CASE
+        WHEN TRIM(u.direccion) IN ('$nombres') THEN TRIM(u.direccion)
+        $alternativas ELSE '' END)";
 }
 function interesesCatalogo(): array
 {
